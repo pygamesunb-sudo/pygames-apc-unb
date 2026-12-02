@@ -119,9 +119,13 @@ def main():
     print("Token OAuth2 autenticado! Inicializando Firebase Admin SDK...")
     
     # 2. Inicializa o Admin SDK
-    project_id = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
+    project_id = (
+        os.environ.get("APP_PROJECT_ID", "").strip()
+        or os.environ.get("GCLOUD_PROJECT", "").strip()
+        or os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip()
+    )
     if not project_id:
-        print("Defina FIREBASE_PROJECT_ID com o ID do novo projeto Firebase.")
+        print("Defina APP_PROJECT_ID com o ID do projeto Firebase.")
         return
 
     creds = GoogleCredentials(access_token)

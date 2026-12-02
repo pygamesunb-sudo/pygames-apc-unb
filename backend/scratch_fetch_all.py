@@ -43,9 +43,13 @@ def main():
         # 3. Inicializa Firebase Admin usando as credenciais do token
         creds = GoogleCredentials(access_token)
         
-        project_id = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
+        project_id = (
+            os.environ.get("APP_PROJECT_ID", "").strip()
+            or os.environ.get("GCLOUD_PROJECT", "").strip()
+            or os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip()
+        )
         if not project_id:
-            print("Defina FIREBASE_PROJECT_ID com o ID do novo projeto Firebase.")
+            print("Defina APP_PROJECT_ID com o ID do projeto Firebase.")
             return
 
         if not firebase_admin._apps:

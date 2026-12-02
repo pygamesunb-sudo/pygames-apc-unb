@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     tutor_model: str = "gemini-3.5-flash-lite"
     tutor_daily_limit: int = 40
     fb_credentials_path: str = "./firebase_credentials.json"
-    firebase_project_id: str = "pygamesapcprojeto"
+    # Nao use FIREBASE_PROJECT_ID no .env: o deploy das Functions rejeita o prefixo FIREBASE_.
+    app_project_id: str = "pygamesapcprojeto"
     cors_origins: str = ""
     app_public_url: str = ""
     api_host: str = "0.0.0.0"
@@ -45,10 +46,19 @@ class Settings(BaseSettings):
 
     def resolved_firebase_project_id(self) -> str:
         """ID do projeto atual. Em Cloud Functions o GCP injeta GCLOUD_PROJECT."""
+        try:
+            import firebase_admin
+
+            if firebase_admin._apps:
+                project_id = (firebase_admin.get_app().project_id or "").strip()
+                if project_id:
+                    return project_id
+        except Exception:
+            pass
         return (
-            (self.firebase_project_id or "").strip()
-            or os.getenv("GCLOUD_PROJECT", "").strip()
+            os.getenv("GCLOUD_PROJECT", "").strip()
             or os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
+            or (self.app_project_id or "").strip()
         )
 
     def openrouter_referer(self) -> str:
@@ -82,7 +92,7 @@ class Settings(BaseSettings):
                             import google.auth.credentials
                             project_id = self.resolved_firebase_project_id()
                             if not project_id:
-                                print("[Config] FIREBASE_PROJECT_ID ausente. Mantendo configuracao local.")
+                                print("[Config] APP_PROJECT_ID / GCLOUD_PROJECT ausente. Mantendo configuracao local.")
                                 return
                             firebase_admin.initialize_app(
                                 credential=google.auth.credentials.AnonymousCredentials(),

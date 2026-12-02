@@ -138,7 +138,7 @@ def ensure_firebase_app() -> None:
         return
     project_id = settings.resolved_firebase_project_id()
     if not project_id:
-        raise RuntimeError("FIREBASE_PROJECT_ID ausente.")
+        raise RuntimeError("APP_PROJECT_ID / GCLOUD_PROJECT ausente.")
     options = {"projectId": project_id}
     cred_path = settings.resolved_credentials_path()
     if cred_path and os.path.exists(cred_path):
