@@ -146,6 +146,10 @@
   font-size: 0.88rem;
 }
 
+.gemini-settings__conversations {
+  width: fit-content;
+}
+
 .gemini-settings__actions {
   display: flex;
   flex-wrap: wrap;

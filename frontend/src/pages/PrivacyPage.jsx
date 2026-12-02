@@ -1,104 +1,102 @@
 /**
- * Pagina de privacidade: e-mail, dados da conta e uso educacional da IA.
+ * Politica de privacidade alinhada ao que o projeto realmente armazena.
+ * Texto sujeito a revisao juridica antes de publicacao definitiva.
  */
 import { Mail, Scale, Shield, Sparkles, Wallet } from 'lucide-react';
 import BackToHub from '../components/BackToHub';
 
-export default function PrivacyPage({ onBackToHub }) {
+const text = { color: 'var(--text-secondary)', lineHeight: 1.6 };
+
+export default function PrivacyPage({ onBackToHub, onBack, onOpenTerms }) {
   return (
-    <div className="animate-fade-in" style={{ width: '100%', maxWidth: 820, margin: '0 auto', display: 'grid', gap: 16 }}>
-      <BackToHub onClick={onBackToHub} embedded />
+    <div className="animate-fade-in" style={{ width: '100%', maxWidth: 820, margin: '0 auto', display: 'grid', gap: 16, padding: '24px 16px 48px' }}>
+      {onBackToHub ? <BackToHub onClick={onBackToHub} embedded /> : (
+        <button type="button" className="btn-secondary" onClick={onBack}>
+          Voltar ao início
+        </button>
+      )}
+
       <header className="card" style={{ padding: 24 }}>
-        <h2 style={{ margin: '0 0 8px' }}>Privacidade e uso de dados</h2>
-        <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          O Pygame-APC é um ambiente de estudo de Algoritmos e Programação de Computadores.
-          É dedicado a pessoas maiores de 18 anos e a docentes, profissionais da educação.
-          Deve ser usado como recurso pedagógico e instrumento de avaliação.
-          Os dados coletados nas experiências não são armazenados nos servidores.
-          Eles servem apenas para identificar a persona ideal de aprendizagem.
+        <h2 style={{ margin: '0 0 8px' }}>Política de Privacidade</h2>
+        <p style={{ ...text, margin: 0 }}>
+          O Python Arcade APC é um projeto educacional de apoio à aprendizagem de programação introdutória, no contexto de Algoritmos e Programação de Computadores (APC). Esta página descreve o tratamento de dados da versão atual. Não é aconselhamento jurídico e deve ser revisada antes de ser tratada como política definitiva.
         </p>
       </header>
 
       <section className="card" style={{ padding: 24 }}>
         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 0 }}>
-          <Scale size={18} />
-          O que este projeto adota
+          <Mail size={18} aria-hidden="true" />
+          Conta Google e Firebase
         </h3>
-        <ul style={{ color: 'var(--text-secondary)', lineHeight: 1.55, paddingLeft: 18, marginBottom: 0 }}>
-          <li>Privacidade de dados: o que a experiência observa não fica guardado no servidor.</li>
-          <li>Uso da IA na educação, no ensino de programação, para o aluno construir o próprio raciocínio.</li>
-          <li>Meio ambiente: a prática de programação também pode tratar do cuidado com o ambiente, sem desperdício de recurso computacional.</li>
-          <li>Uso ético: a IA não serve para cola, para enganar outra pessoa nem para pedido ilícito.</li>
-          <li>IA gerada por LLM: os tutores usam um modelo de linguagem. A resposta é uma ajuda de estudo e precisa ser conferida.</li>
-          <li>Tutores gamificados: o estudo usa jogo, pontos e personagens para manter a prática, sem substituir a aula.</li>
-          <li>Não compactuamos com pirataria. O material de estudo e o código devem ser de uso legítimo.</li>
-        </ul>
-      </section>
-
-      <section className="card" style={{ padding: 24 }}>
-        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 0 }}>
-          <Mail size={18} />
-          Uso do e-mail
-        </h3>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: 0 }}>
-          O e-mail do login com Google é usado só para fins educativos: reconhecer quem está
-          na experiência e ajudar a identificar a persona de aprendizagem. Não é usado para
-          propaganda, venda de lista nem para contato fora do estudo. Os dados coletados
-          nessa experiência não ficam armazenados nos servidores.
+        <p style={{ ...text, marginBottom: 0 }}>
+          O acesso público usa o Firebase Authentication com o provedor Google. Quando o Google disponibiliza esses dados, a sessão pode incluir nome, e-mail e foto. O identificador da conta é o da autenticação. A sessão fica no navegador para a pessoa continuar conectada. O projeto não oferece, nesta página, cadastro por e-mail e senha, recuperação de senha nem a opção de lembrar senha.
         </p>
       </section>
 
       <section className="card" style={{ padding: 24 }}>
         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 0 }}>
-          <Shield size={18} />
-          Dados das experiências
+          <Shield size={18} aria-hidden="true" />
+          O que fica armazenado
         </h3>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-          O que é observado na experiência de aprendizagem não é gravado em servidor.
-          O uso desse dado é único: perceber qual persona de tutor combina melhor com o
-          jeito de estudar da pessoa.
+        <p style={text}>
+          A finalidade é educacional: reconhecer a conta, retomar o estudo e mostrar o progresso disponível na plataforma. O perfil no Firestore pode guardar nome, e-mail, pontuação de minigames, pontos de aprendizagem e exercícios registrados como resolvidos.
         </p>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: 0 }}>
-          Não informe senha, documento pessoal nem dado de outra pessoa. A experiência
-          precisa da atividade de estudo, não da vida privada.
+        <p style={text}>
+          As conversas dos tutores ficam vinculadas à conta autenticada. O servidor usa o identificador do token e não aceita um identificador escolhido pelo navegador. O registro pode incluir o tutor, o título, as datas, as mensagens e, quando a conversa tem um, o enunciado do exercício. A solução de referência de um exercício gerado permanece no servidor e não é exibida ao estudante.
+        </p>
+        <p style={text}>
+          Submissões de código feitas na plataforma também podem ser gravadas com a conta, o enunciado associado e o resultado. O ranking global, visível para quem está autenticado, mostra nome, parte do e-mail, foto quando existe e as pontuações. O placar de aprendizados não inclui o e-mail.
+        </p>
+        <p style={{ ...text, marginBottom: 0 }}>
+          A prova XML importada e o gabarito dela ficam na memória da sessão do navegador. Esse arquivo não entra no histórico de conversas. As mensagens não são o lugar de chave de API, senha ou token.
         </p>
       </section>
 
       <section className="card" style={{ padding: 24 }}>
         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 0 }}>
-          <Sparkles size={18} />
-          Uso consciente de LLM e IA
+          <Sparkles size={18} aria-hidden="true" />
+          Tutores e API Gemini
         </h3>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-          Os tutores usam um modelo de linguagem só para fins educacionais: explicar um conceito,
-          fazer uma pergunta e acompanhar o exercício. A IA não substitui o raciocínio do aluno
-          e não entrega o programa pronto.
+        <p style={text}>
+          O texto enviado aos tutores segue para o serviço de modelo usado pelo projeto, hoje a API Gemini do Google, junto com o contexto pedagógico da atividade. Na continuação de uma conversa, o modelo recebe o trecho recente necessário para responder, não o arquivo completo do histórico.
         </p>
-        <ul style={{ color: 'var(--text-secondary)', lineHeight: 1.55, paddingLeft: 18, marginBottom: 0 }}>
-          <li>Use o tutor para pensar o próximo passo, não para copiar uma resposta.</li>
-          <li>Confira o que o modelo disser. Ele pode errar.</li>
-          <li>O uso é de estudo em APC. Não serve para produzir conteúdo fora da disciplina nem para pedir ajuda em ato ilícito.</li>
-          <li>O modo foco só reduz o tamanho da resposta. Não guarda diagnóstico.</li>
-        </ul>
+        <p style={{ ...text, marginBottom: 0 }}>
+          As respostas podem conter erros. Os tutores orientam o estudo e não substituem professor, correção oficial nem avaliação da disciplina.
+        </p>
       </section>
 
       <section className="card" style={{ padding: 24 }}>
         <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 0 }}>
-          <Wallet size={18} />
-          Chave de API e ferramentas Google
+          <Wallet size={18} aria-hidden="true" />
+          Chave Gemini pessoal
         </h3>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-          Este projeto usa ferramentas Google para educação, com o Gemini.
-          Com a chave de API da própria pessoa, a Google libera 20 requisições gratuitas.
-          Não nos responsabilizamos por APIs pagas.
+        <p style={text}>
+          Quem optar por uma chave própria a informa no painel da conta. Nesta versão, a chave digitada no painel fica na memória da aba e é enviada na chamada enquanto a opção estiver ativa. O perfil ainda pode conter uma chave enviada por uma versão anterior do recurso, porque existe um registro de configuração no perfil. As cotas, os custos e os limites dependem do modelo e das regras vigentes do Google. Este projeto não garante um número fixo de requisições gratuitas.
         </p>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-          A chave não é armazenada no servidor. Cabe à própria pessoa consentir e
-          estudar o que essa chave faz antes de usá-la.
+        <p style={{ ...text, marginBottom: 0 }}>
+          A pessoa que usa chave própria precisa conhecer as condições do fornecedor. O projeto não se responsabiliza por cobrança feita por esse fornecedor.
         </p>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: 0 }}>
-          No futuro, o Pygame-APC pode ganhar o uso de IA local e de código aberto,
-          para o estudo não depender só do serviço da Google.
+      </section>
+
+      <section className="card" style={{ padding: 24 }}>
+        <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 0 }}>
+          <Scale size={18} aria-hidden="true" />
+          Serviços externos, segurança e direitos
+        </h3>
+        <p style={text}>
+          Além do Firebase Authentication, o funcionamento atual depende de Firestore, Firebase Hosting, Cloud Functions e da API Gemini. A geração de alguns enunciados também pode usar o OpenRouter. Esses serviços têm as próprias regras e podem ficar indisponíveis.
+        </p>
+        <p style={text}>
+          Não há, nesta versão, anonimização, prazo automático de retenção nem exclusão automática de conta, conversas ou submissões. Arquivar uma conversa apenas a esconde da lista recente. Ela não é apagada. Pedidos de acesso, correção ou exclusão podem ser enviados para pygamesunb@gmail.com. O atendimento depende de conferência da conta e do que estiver implementado no momento do pedido.
+        </p>
+        <p style={{ ...text, marginBottom: 0 }}>
+          Não envie senha, documento pessoal nem dado de outra pessoa nas conversas. O uso previsto é o estudo de programação.
+          {' '}
+          {onOpenTerms && (
+            <button type="button" className="landing-link" onClick={onOpenTerms}>
+              Leia também os Termos de Uso
+            </button>
+          )}
         </p>
       </section>
     </div>

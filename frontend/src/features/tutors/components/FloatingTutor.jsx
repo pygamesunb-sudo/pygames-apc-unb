@@ -5,13 +5,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import TutorChat from './TutorChat';
+import FloatingConversationSwitch from './FloatingConversationSwitch';
 import '../tutors.css';
 
-export default function FloatingTutor({ problemId = null, code = null, raised = false }) {
+export default function FloatingTutor({
+  problemId = null,
+  code = null,
+  raised = false,
+  resumeRequest = null,
+}) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [chatKey, setChatKey] = useState('latest');
+  const [initialId, setInitialId] = useState(undefined);
   const buttonRef = useRef(null);
   const hasExercise = Boolean(problemId);
+
+  useEffect(() => {
+    if (!resumeRequest?.id) return;
+    setMounted(true);
+    setOpen(true);
+    setInitialId(resumeRequest.id);
+    setChatKey(`${resumeRequest.id}-${resumeRequest.nonce}`);
+  }, [resumeRequest]);
 
   const openPanel = () => {
     setMounted(true);
@@ -43,7 +59,19 @@ export default function FloatingTutor({ problemId = null, code = null, raised = 
           aria-label="Assistente"
           hidden={!open}
         >
+          <FloatingConversationSwitch
+            activeId={initialId}
+            onOpen={(conversationId) => {
+              setInitialId(conversationId);
+              setChatKey(`${conversationId}-${Date.now()}`);
+            }}
+            onNew={() => {
+              setInitialId(null);
+              setChatKey(`new-${Date.now()}`);
+            }}
+          />
           <TutorChat
+            key={chatKey}
             mode="assistant"
             surface="floating"
             title="Assistente"
@@ -51,6 +79,7 @@ export default function FloatingTutor({ problemId = null, code = null, raised = 
             problemId={hasExercise ? problemId : null}
             code={hasExercise ? code : null}
             contextNote={hasExercise ? 'Vou considerar o exercício aberto e o código do editor.' : null}
+            initialConversationId={initialId}
             onClose={closePanel}
             active={open}
           />

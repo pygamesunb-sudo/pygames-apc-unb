@@ -3,7 +3,7 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import React from 'react';
-import { Sparkles, Trophy, History, LogOut, BookOpen, Bot, GraduationCap, Shield, MessageCircleQuestion, LayoutGrid } from 'lucide-react';
+import { Sparkles, Trophy, History, LogOut, BookOpen, Bot, GraduationCap, Shield, MessageCircleQuestion, LayoutGrid, MessagesSquare } from 'lucide-react';
 import './BottomNav.css';
 
 
@@ -53,6 +53,16 @@ export default function BottomNav({
       >
         <GraduationCap size={20} style={{ color: '#22d3ee' }} />
         <span>Aprendizados</span>
+      </button>
+
+      <button
+        type="button"
+        className={`bottom-nav-item ${view === VIEW.CONVERSATIONS ? 'bottom-nav-item--active' : ''}`}
+        aria-label="Minhas Conversas"
+        onClick={() => handleNavClick(VIEW.CONVERSATIONS)}
+      >
+        <MessagesSquare size={20} style={{ color: '#94a3b8' }} />
+        <span>Conversas</span>
       </button>
 
       <button 

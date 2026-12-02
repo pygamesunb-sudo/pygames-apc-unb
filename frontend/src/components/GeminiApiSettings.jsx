@@ -69,7 +69,7 @@ function keyStatusLabel(settings) {
   return 'Nenhuma chave pessoal cadastrada.';
 }
 
-export default function GeminiApiSettings({ open, onClose, currentUser, userProfile }) {
+export default function GeminiApiSettings({ open, onClose, currentUser, userProfile, onOpenConversations }) {
   const titleId = useId();
   const fieldId = useId();
   const closeRef = useRef(null);
@@ -168,6 +168,9 @@ export default function GeminiApiSettings({ open, onClose, currentUser, userProf
           {rows.length === 0 && (
             <p className="gemini-settings__hint">Nenhum dado de perfil disponível nesta sessão.</p>
           )}
+          <button type="button" className="btn-secondary gemini-settings__conversations" onClick={() => onOpenConversations?.()}>
+            Minhas Conversas
+          </button>
         </section>
 
         <section className="gemini-settings__block" aria-labelledby={`${titleId}-key`}>

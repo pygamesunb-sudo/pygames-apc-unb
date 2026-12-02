@@ -1,3 +1,5 @@
+@import '../components/surpriseButton.css';
+
 /* ============================================================
    HOME PAGE
    ============================================================ */
@@ -374,34 +376,6 @@
   display: flex;
   gap: 12px;
   align-items: center;
-}
-
-.btn-surprise {
-  background: rgba(124, 58, 237, 0.08);
-  border: 1px solid rgba(124, 58, 237, 0.3);
-  color: #c4b5fd;
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  font-family: var(--font-sans);
-}
-
-.btn-surprise:hover {
-  background: rgba(124, 58, 237, 0.16);
-  border-color: #a78bfa;
-  box-shadow: 0 0 18px rgba(124, 58, 237, 0.25);
-  transform: translateY(-1px);
-}
-
-.btn-surprise:active {
-  transform: translateY(0);
 }
 
 /* Gallery Search and Filter Styles */
@@ -878,31 +852,6 @@
   border-color: #22d3ee !important;
   box-shadow: 0 0 15px rgba(34, 211, 238, 0.2) !important;
   background: rgba(34, 211, 238, 0.02) !important;
-}
-
-.cyber-surprise-btn {
-  background: rgba(139, 92, 246, 0.05) !important;
-  border: 1px solid rgba(139, 92, 246, 0.3) !important;
-  color: #c4b5fd !important;
-  font-family: monospace !important;
-  font-size: 0.78rem !important;
-  font-weight: 700 !important;
-  transition: all 0.25s ease !important;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.cyber-surprise-btn:hover:not(:disabled) {
-  background: rgba(139, 92, 246, 0.12) !important;
-  border-color: #22d3ee !important;
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.25) !important;
-  transform: translateY(-1px);
-}
-
-.cyber-surprise-btn.rolling {
-  border-color: #3b82f6 !important;
-  color: #60a5fa !important;
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2) !important;
 }
 
 /* Character-selection style Difficulty Cards */

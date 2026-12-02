@@ -23,6 +23,7 @@ import Leaderboard from './components/Leaderboard';
 import SubmissionHistory from './components/SubmissionHistory';
 import ApiDocs from './pages/ApiDocs';
 import PrivacyPage from './pages/PrivacyPage';
+import TermsPage from './pages/TermsPage';
 import SocraticPage from './pages/SocraticPage';
 import LandingPage from './components/LandingPage';
 import Navbar from './components/Navbar';
@@ -33,13 +34,16 @@ import ToolsHub from './pages/ToolsHub';
 import ExamTutor from './features/examTutor/pages/ExamTutor';
 import GeminiApiSettings from './components/GeminiApiSettings';
 import FloatingTutor from './features/tutors/components/FloatingTutor';
+import MyConversations from './features/conversations/MyConversations';
+import { resumeTarget } from './features/conversations/conversationLibrary';
+import { writeConversationInUrl } from './features/tutors/tutorHistory';
 import { markReadyExerciseProgress } from './features/readyExercises/services/readyExercisesApi';
 
 
 import { generateProblemStream, generateProblem, validateProblem, reviewProblem, submitCode, getUserProfile } from './services/api';
 import { parsePartialJson } from './utils/partialJsonParser';
 import { auth, logout } from './services/firebase';
-import { VIEW, goToHub, isLegacyHomeHash, resolveAuthenticatedView } from './navigation';
+import { VIEW, goToHub, isLegacyHomeHash, resolveAuthenticatedView, resolveGuestView } from './navigation';
 import BackToHub from './components/BackToHub';
 import './App.css';
 
@@ -60,6 +64,16 @@ export default function App() {
   const [userProfile, setUserProfile] = useState(null);
   const [exerciseCode, setExerciseCode] = useState('');
   const [apiSettingsOpen, setApiSettingsOpen] = useState(false);
+  const [assistantResume, setAssistantResume] = useState(null);
+  const [guestDoc, setGuestDoc] = useState(() => resolveGuestView(window.location.hash.replace('#', '')));
+
+  useEffect(() => {
+    if (currentUser) return undefined;
+    const read = () => setGuestDoc(resolveGuestView(window.location.hash.replace('#', '')));
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, [currentUser]);
 
   // Sincroniza hash da URL somente quando o usuario estiver logado
   useEffect(() => {
@@ -351,12 +365,23 @@ export default function App() {
     setView(VIEW.EXERCISE);
   };
 
-  // Render da Landing Page (login obrigatório)
+  const openPublicDoc = (hash) => {
+    window.location.hash = hash;
+  };
+
+  const closePublicDoc = () => {
+    window.location.hash = 'inicio';
+  };
+
   if (!currentUser) {
     return (
       <LandingPage
+        page={guestDoc}
         error={error}
         setError={setError}
+        onOpenPrivacy={() => openPublicDoc(VIEW.PRIVACY)}
+        onOpenTerms={() => openPublicDoc(VIEW.TERMS)}
+        onBackHome={closePublicDoc}
       />
     );
   }
@@ -382,6 +407,10 @@ export default function App() {
         onClose={() => setApiSettingsOpen(false)}
         currentUser={currentUser}
         userProfile={userProfile}
+        onOpenConversations={() => {
+          setApiSettingsOpen(false);
+          setView(VIEW.CONVERSATIONS);
+        }}
       />
 
       {/* Conteudo Principal */}
@@ -487,6 +516,28 @@ export default function App() {
             <SubmissionHistory onBack={openHub} />
           )}
 
+          {view === VIEW.CONVERSATIONS && (
+            <MyConversations
+              onBackToHub={openHub}
+              onNewConversation={() => {
+                writeConversationInUrl('');
+                setView(VIEW.TUTORS);
+              }}
+              onResume={(item) => {
+                const target = resumeTarget(item);
+                if (!target || target.createsConversation) return;
+                if (target.kind === 'assistant') {
+                  setAssistantResume({ id: target.conversationId, nonce: Date.now() });
+                  return;
+                }
+                if (target.kind === 'tutor') {
+                  writeConversationInUrl(target.conversationId);
+                  setView(VIEW.TUTORS);
+                }
+              }}
+            />
+          )}
+
           {/* Rota para Documentação da API */}
           {view === VIEW.DOCS && (
             <ApiDocs 
@@ -498,7 +549,11 @@ export default function App() {
           )}
 
           {view === VIEW.PRIVACY && (
-            <PrivacyPage onBackToHub={openHub} />
+            <PrivacyPage onBackToHub={openHub} onOpenTerms={() => setView(VIEW.TERMS)} />
+          )}
+
+          {view === VIEW.TERMS && (
+            <TermsPage onBackToHub={openHub} onOpenPrivacy={() => setView(VIEW.PRIVACY)} />
           )}
 
           {view === VIEW.SOCRATIC && (
@@ -518,6 +573,7 @@ export default function App() {
         problemId={view === VIEW.EXERCISE ? problem?.problem_id : null}
         code={view === VIEW.EXERCISE ? exerciseCode : null}
         raised={(isGenerating && view !== VIEW.LOADING) || (isProblemReady && view !== VIEW.EXERCISE && view !== VIEW.LOADING)}
+        resumeRequest={assistantResume}
       />
 
       {/* Floating Action Button (FAB) de Progresso da IA */}

@@ -10,8 +10,10 @@ export const VIEW = {
   LEADERBOARD: 'leaderboard',
   LEARNING: 'aprendizados',
   HISTORY: 'history',
+  CONVERSATIONS: 'conversas',
   DOCS: 'docs',
   PRIVACY: 'privacidade',
+  TERMS: 'termos',
   SOCRATIC: 'tutores-socraticos',
   TUTORS: 'tutors',
   HUB: 'hub',
@@ -29,6 +31,17 @@ export function isLegacyHomeHash(hash) {
 export function goToHub(location = globalThis.window?.location) {
   if (!location || location.hash === HUB_HASH) return;
   location.hash = HUB_HASH;
+}
+
+export function resolveGuestView(hash) {
+  if (hash === VIEW.PRIVACY) return 'privacy';
+  if (hash === VIEW.TERMS) return 'terms';
+  if (hash === 'recursos') return 'resources';
+  if (hash === 'como-funciona') return 'how';
+  if (hash === 'sobre') return 'about';
+  if (hash === 'historia') return 'story';
+  if (hash === 'contato') return 'contact';
+  return 'home';
 }
 
 export function resolveAuthenticatedView(hash, { hasProblem = false } = {}) {

@@ -783,10 +783,10 @@ def test_tutor_history_resumes_renames_archives_and_stays_private(fake_llm):
     ]
 
 
-def _interactive_exercise(title, topic, difficulty, sample_in, sample_out):
+def _interactive_exercise(title, topic, difficulty, sample_in, sample_out, solution, theme):
     return {
         "title": title,
-        "story": f"Uma historia curta sobre {title}.",
+        "story": f"No tema {theme}, uma historia curta sobre {title}.",
         "statement": "Leia os dados e mostre o resultado pedido, sem usar bibliotecas.",
         "topic": topic,
         "difficulty": difficulty,
@@ -799,9 +799,38 @@ def _interactive_exercise(title, topic, difficulty, sample_in, sample_out):
         }],
         "constraints": ["Sem bibliotecas externas."],
         "hints": ["Olhe a entrada.", "Pense na saida.", "Escreva um passo."],
-        "reference_solution": "print(input())",
+        "reference_solution": solution,
         "solution_explanation": "O programa le a entrada e produz a saida do exemplo.",
     }
+
+
+_CONDITIONAL_SOLUTION = """altura = int(input())
+if altura >= 140:
+    print("PODE ENTRAR")
+else:
+    print("NAO PODE ENTRAR")
+"""
+
+_WHILE_SOLUTION = """n = int(input())
+total = 0
+i = 0
+while i < n:
+    total = total + int(input())
+    i = i + 1
+print(total)
+"""
+
+_LIST_SOLUTION = """quantidade = int(input())
+partes = input().split()
+numeros = []
+for parte in partes:
+    numeros.append(int(parte))
+maior = numeros[0]
+for valor in numeros:
+    if valor > maior:
+        maior = valor
+print(maior)
+"""
 
 
 def test_named_tutor_prompts_stay_separate():
@@ -825,9 +854,18 @@ def test_named_tutor_prompts_stay_separate():
 
 def test_interactive_exercises_are_distinct_and_hide_the_solution(fake_llm, monkeypatch):
     catalog = {
-        "espaço": _interactive_exercise("Sinal da nave", "Condicionais", "Fácil", "145", "PODE ENTRAR"),
-        "RPG": _interactive_exercise("Poção do herói", "While", "Médio", "3\n5\n5\n5", "15"),
-        "cafeteria": _interactive_exercise("Fila do café", "Listas", "Difícil", "3\n4 8 2", "8"),
+        "espaço": _interactive_exercise(
+            "Sinal da nave", "Estruturas condicionais", "Fácil", "145", "PODE ENTRAR",
+            _CONDITIONAL_SOLUTION, "espaço",
+        ),
+        "RPG": _interactive_exercise(
+            "Poção do herói", "Estruturas de repetição", "Médio", "3\n5\n5\n5", "15",
+            _WHILE_SOLUTION, "RPG",
+        ),
+        "cafeteria": _interactive_exercise(
+            "Fila do café", "Agregados — listas e tuplas", "Difícil", "3\n4 8 2", "8",
+            _LIST_SOLUTION, "cafeteria",
+        ),
     }
 
     async def complete(messages, **kwargs):
@@ -846,8 +884,8 @@ def test_interactive_exercises_are_distinct_and_hide_the_solution(fake_llm, monk
     monkeypatch.setattr("app.services.tutors.service.get_tutor_provider", lambda: provider)
     requests = [
         {"theme": "espaço", "topic": "condicionais", "difficulty": "facil", "input_type": "inteiro", "output_type": "texto"},
-        {"theme": "RPG", "topic": "while", "difficulty": "medio", "input_type": "varios_numeros", "output_type": "numero"},
-        {"theme": "cafeteria", "topic": "listas", "difficulty": "dificil", "input_type": "lista", "output_type": "lista"},
+        {"theme": "RPG", "topic": "repeticao", "difficulty": "medio", "input_type": "varios_numeros", "output_type": "numero"},
+        {"theme": "cafeteria", "topic": "listas", "difficulty": "dificil", "input_type": "lista", "output_type": "numero"},
     ]
     titles = []
     for item in requests:
@@ -892,7 +930,10 @@ def test_invalid_interactive_exercise_retries_once(fake_llm, monkeypatch):
         calls["count"] += 1
         if calls["count"] == 1:
             return "{"
-        return json.dumps(_interactive_exercise("Sinal da nave", "Condicionais", "Fácil", "145", "PODE ENTRAR"))
+        return json.dumps(_interactive_exercise(
+            "Sinal da nave", "Estruturas condicionais", "Fácil", "145", "PODE ENTRAR",
+            _CONDITIONAL_SOLUTION, "espaço",
+        ))
 
     provider = fake_llm()
     provider.complete = complete
@@ -1065,3 +1106,135 @@ def test_each_tutor_keeps_the_socratic_instruction(fake_llm):
     )
     assert "Etapa 5 de 5" in detailed[0]["content"]
     assert "programa inteiro" in detailed[0]["content"]
+
+
+def test_mira_curriculum_checks_each_topic_before_showing_the_exercise():
+    from app.services.tutors.exercise import (
+        GENERATOR_TOPICS,
+        InvalidGeneratedExercise,
+        parse_interactive_exercise,
+    )
+    from app.services.tutors.prompts import APC_TUTOR_PROMPT, EXERCISE_GENERATOR_TUTOR_PROMPT
+
+    cases = [
+        ("algoritmos", "facil", "inteiro", "numero", "Minecraft", "3", "9", """def blocos_da_pilha(n):
+    return n * n
+
+quantidade = int(input())
+print(blocos_da_pilha(quantidade))
+"""),
+        ("variaveis", "facil", "varios_numeros", "numero", "futebol", "10\n5", "15", """vida = int(input())
+bonus = int(input())
+total = vida + bonus
+print(total)
+"""),
+        ("sequenciais", "facil", "string", "texto", "escola", "Ana", "Ola, Ana", """nome = input()
+print("Ola, " + nome)
+"""),
+        ("condicionais", "facil", "inteiro", "texto", "espaço", "145", "PODE ENTRAR", _CONDITIONAL_SOLUTION),
+        ("repeticao", "medio", "varios_numeros", "numero", "RPG", "3\n5\n5\n5", "15", _WHILE_SOLUTION),
+        ("strings", "facil", "string", "texto", "astronomia", "lua", "LUA", """palavra = input()
+print(palavra.upper())
+"""),
+        ("listas", "dificil", "lista", "numero", "cafeteria", "3\n4 8 2", "8", _LIST_SOLUTION),
+        ("funcoes", "facil", "inteiro", "numero", "culinária", "4", "8", """def dobro(n):
+    return n * 2
+
+valor = int(input())
+print(dobro(valor))
+"""),
+        ("dicionarios", "facil", "string", "numero", "futebol", "Ana\n7", "7", """nome = input()
+pontos = int(input())
+placar = {}
+placar[nome] = pontos
+print(placar[nome])
+"""),
+        ("recursao", "facil", "inteiro", "numero", "Minecraft", "4", "24", """def fatorial(n):
+    if n == 0:
+        return 1
+    return n * fatorial(n - 1)
+
+print(fatorial(int(input())))
+"""),
+    ]
+    seen = set()
+    for topic, difficulty, input_type, output_type, theme, sample_in, sample_out, solution in cases:
+        exercise = _interactive_exercise(
+            f"Desafio {topic}",
+            GENERATOR_TOPICS[topic],
+            {"facil": "Fácil", "medio": "Médio", "dificil": "Difícil"}[difficulty],
+            sample_in,
+            sample_out,
+            solution,
+            theme,
+        )
+        parsed = parse_interactive_exercise(
+            json.dumps(exercise),
+            theme=theme,
+            topic=topic,
+            difficulty=difficulty,
+            input_type=input_type,
+            output_type=output_type,
+        )
+        assert parsed["topic"] == GENERATOR_TOPICS[topic]
+        assert parsed["reference_solution"]
+        assert "reference_solution" not in parsed["statement"]
+        seen.add(parsed["topic"])
+        for_loop = solution
+        if topic == "repeticao":
+            other = _interactive_exercise(
+                "Desafio for", GENERATOR_TOPICS["for"], "Fácil", "1 2 3", "6",
+                """numeros = input()
+total = 0
+for parte in numeros.split():
+    total = total + int(parte)
+print(total)
+""",
+                "futebol",
+            )
+            parsed_for = parse_interactive_exercise(
+                json.dumps(other),
+                theme="futebol",
+                topic="for",
+                difficulty="facil",
+                input_type="varios_numeros",
+                output_type="numero",
+            )
+            assert parsed_for["topic"] == "Estruturas de repetição"
+            assert for_loop
+    assert len(seen) == 10
+
+    superficial = _interactive_exercise(
+        "Só o tema", "Recursividade", "Fácil", "4", "4", "print(input())", "Minecraft",
+    )
+    with pytest.raises(InvalidGeneratedExercise):
+        parse_interactive_exercise(
+            json.dumps(superficial),
+            theme="Minecraft",
+            topic="recursao",
+            difficulty="facil",
+            input_type="inteiro",
+            output_type="numero",
+        )
+    leaked = _interactive_exercise(
+        "Vazou", GENERATOR_TOPICS["funcoes"], "Fácil", "4", "8",
+        """def dobro(n):
+    return n * 2
+
+valor = int(input())
+print(dobro(valor))
+""",
+        "culinária",
+    )
+    leaked["statement"] = leaked["reference_solution"]
+    with pytest.raises(InvalidGeneratedExercise):
+        parse_interactive_exercise(
+            json.dumps(leaked),
+            theme="culinária",
+            topic="funcoes",
+            difficulty="facil",
+            input_type="inteiro",
+            output_type="numero",
+        )
+    assert "caso-base" in EXERCISE_GENERATOR_TUTOR_PROMPT
+    assert "Agregados — dicionários" not in APC_TUTOR_PROMPT

@@ -12,6 +12,7 @@ export default function GeneratedExerciseCard({ exercise }) {
       <p className="tutor-exercise__meta">
         <span>{exercise.topic}</span>
         <span>{exercise.difficulty}</span>
+        {exercise.skill ? <span>{exercise.skill}</span> : null}
       </p>
       <details className="tutor-exercise__details">
         <summary>Ver enunciado completo</summary>

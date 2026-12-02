@@ -3,7 +3,7 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import React from 'react';
-import { Trophy, History, LogOut, BookOpen, Code2, GraduationCap, Shield, LayoutGrid, Settings } from 'lucide-react';
+import { Trophy, History, LogOut, BookOpen, Code2, GraduationCap, Shield, LayoutGrid, Settings, MessagesSquare } from 'lucide-react';
 import { HUB_HASH, goToHub } from '../navigation';
 import './Navbar.css';
 
@@ -105,6 +105,16 @@ export default function Navbar({
             >
               <GraduationCap size={14} style={{ color: '#22d3ee' }} />
               Aprendizados
+            </button>
+
+            <button
+              type="button"
+              className={`btn-secondary navbar-quiet ${view === VIEW.CONVERSATIONS ? 'btn-active' : ''}`}
+              aria-label="Minhas Conversas"
+              onClick={() => handleNavClick(VIEW.CONVERSATIONS)}
+            >
+              <MessagesSquare size={14} aria-hidden="true" />
+              Conversas
             </button>
 
             <button

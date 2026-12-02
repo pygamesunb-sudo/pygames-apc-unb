@@ -443,7 +443,7 @@ console.log(data);`
       { name: 'focus_mode', type: 'boolean', required: false, description: 'Uma etapa e uma pergunta por resposta.' },
       { name: 'problem_id', type: 'string', required: false, description: 'Exercício da plataforma, quando a conversa está ligada a um problema.' },
       { name: 'theme', type: 'string', required: false, description: 'Tema livre da MIRA, obrigatório em action generate.' },
-      { name: 'topic', type: 'string', required: false, description: 'Conteúdo: condicionais, while, for, listas, funcoes e os demais rótulos do gerador.' },
+      { name: 'topic', type: 'string', required: false, description: 'Conteúdo da MIRA: algoritmos, variaveis, sequenciais, condicionais, repeticao, strings, listas, funcoes, dicionarios ou recursao. Os identificadores antigos while, for, entrada_saida e operadores continuam aceitos.' },
       { name: 'difficulty', type: 'string', required: false, description: 'facil, medio ou dificil.' },
       { name: 'input_type', type: 'string', required: false, description: 'inteiro, decimal, string, varios_numeros, lista ou automatico.' },
       { name: 'output_type', type: 'string', required: false, description: 'numero, texto, booleano, lista ou automatico.' },

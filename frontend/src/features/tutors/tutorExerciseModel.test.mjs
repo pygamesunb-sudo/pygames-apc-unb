@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  EXERCISE_TOPICS,
   buildExerciseChatPayload,
   buildGeneratePayload,
+  canonicalTopic,
   extractPythonCode,
   isGeneratedExercise,
 } from './tutorExerciseModel.js';
@@ -19,6 +21,26 @@ const exercise = {
   constraints: [],
   hints: ['Compare com 140.'],
 };
+
+test('a MIRA oferece os dez topicos da ementa e guarda os identificadores antigos', () => {
+  assert.deepEqual(EXERCISE_TOPICS.map((item) => item.id), [
+    'algoritmos',
+    'variaveis',
+    'sequenciais',
+    'condicionais',
+    'repeticao',
+    'strings',
+    'listas',
+    'funcoes',
+    'dicionarios',
+    'recursao',
+  ]);
+  assert.equal(canonicalTopic('while'), 'repeticao');
+  assert.equal(canonicalTopic('for'), 'repeticao');
+  assert.equal(canonicalTopic('entrada_saida'), 'sequenciais');
+  assert.equal(canonicalTopic('condicionais'), 'condicionais');
+  assert.ok(EXERCISE_TOPICS.every((item) => item.objectives.length > 0));
+});
 
 test('aceita somente exercicio publico completo', () => {
   assert.equal(isGeneratedExercise(exercise), true);

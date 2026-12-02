@@ -22,15 +22,20 @@ ExerciseTopic = Literal[
     "recursao",
 ]
 GeneratorTopic = Literal[
-    "entrada_saida",
+    "algoritmos",
     "variaveis",
-    "operadores",
+    "sequenciais",
     "condicionais",
-    "while",
-    "for",
+    "repeticao",
     "strings",
     "listas",
     "funcoes",
+    "dicionarios",
+    "recursao",
+    "entrada_saida",
+    "operadores",
+    "while",
+    "for",
 ]
 ExerciseDifficulty = Literal["facil", "medio", "dificil"]
 ExerciseInputType = Literal["inteiro", "decimal", "string", "varios_numeros", "lista", "automatico"]
@@ -122,6 +127,7 @@ class PublicGeneratedExercise(BaseModel):
     examples: list[ExerciseExample] = Field(..., min_length=1, max_length=4)
     constraints: list[str] = Field(default_factory=list, max_length=8)
     hints: list[str] = Field(default_factory=list, max_length=6)
+    skill: str = Field(default="", max_length=180)
 
 
 class TutorExerciseRequest(BaseModel):

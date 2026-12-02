@@ -211,7 +211,8 @@ async def _generate_interactive(user: dict, request: TutorChatRequest) -> TutorC
                     "content": (
                         "O JSON anterior foi recusado. Envie somente um objeto JSON valido, "
                         "com title, story, statement, input, output, examples, topic e difficulty "
-                        "iguais ao pedido. A reference_solution fica fora do enunciado."
+                        "iguais ao pedido. A reference_solution precisa usar o conteudo, "
+                        "reproduzir os exemplos e ficar fora do enunciado."
                     ),
                 },
             ]

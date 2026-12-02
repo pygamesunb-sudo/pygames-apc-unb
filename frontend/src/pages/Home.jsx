@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { listProblems } from '../services/api';
 import BackToHub from '../components/BackToHub';
+import { playUiSound, rollSurprise } from '../components/surpriseRoll';
 import './Home.css';
 
 const DIFFICULTIES = [
@@ -90,55 +91,7 @@ export default function Home({
     setMousePos({ x, y });
   };
 
-  const playSound = (type) => {
-    const isMuted = localStorage.getItem('is_muted') !== 'false';
-    if (isMuted) return;
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      if (type === 'type') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440 + Math.random() * 80, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.03, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.04);
-      } else if (type === 'click') {
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(550, ctx.currentTime);
-        osc.frequency.setValueAtTime(800, ctx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.04, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.1);
-      } else if (type === 'success') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
-        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08); // E5
-        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16); // G5
-        osc.frequency.setValueAtTime(1046.50, ctx.currentTime + 0.24); // C6
-        gain.gain.setValueAtTime(0.04, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } else if (type === 'roll') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(300 + Math.random() * 300, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.02, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.05);
-      }
-    } catch (e) {
-      console.warn("AudioContext failed", e);
-    }
-  };
+  const playSound = playUiSound;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -149,27 +102,20 @@ export default function Home({
 
   const handleSurpriseMe = () => {
     if (isRolling) return;
-    setIsRolling(true);
     playSound('click');
     const allTopics = Object.values(CATEGORIZED_SUGGESTIONS).flat();
-    let count = 0;
-    const maxRolls = 14;
-
-    const roll = () => {
-      const randomTopic = allTopics[Math.floor(Math.random() * allTopics.length)];
-      setTopic(randomTopic);
-      playSound('roll');
-      count++;
-
-      if (count < maxRolls) {
-        setTimeout(roll, 50 + count * 12);
-      } else {
+    rollSurprise({
+      pick: () => allTopics[Math.floor(Math.random() * allTopics.length)],
+      onValue: (randomTopic) => {
+        setTopic(randomTopic);
+        playSound('roll');
+      },
+      onStart: () => setIsRolling(true),
+      onFinish: () => {
         setIsRolling(false);
         playSound('success');
-      }
-    };
-
-    roll();
+      },
+    });
   };
 
   // Filter gallery items

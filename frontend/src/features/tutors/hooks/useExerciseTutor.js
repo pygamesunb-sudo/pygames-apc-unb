@@ -8,6 +8,7 @@ import { readTutorFocusMode } from '../tutorFocus';
 import {
   buildExerciseChatPayload,
   buildGeneratePayload,
+  canonicalTopic,
   extractPythonCode,
   isGeneratedExercise,
 } from '../tutorExerciseModel';
@@ -44,7 +45,7 @@ export function useExerciseTutor({ initialConversationId = null, onConversationC
         setMessages(detail.messages || []);
         if (detail.exercise) setCurrentExercise(detail.exercise);
         if (detail.theme) setTheme(detail.theme);
-        if (detail.topic) setTopic(detail.topic);
+        if (detail.topic) setTopic(canonicalTopic(detail.topic));
         if (detail.difficulty) setDifficulty(detail.difficulty);
         if (detail.input_type) setInputType(detail.input_type);
         if (detail.output_type) setOutputType(detail.output_type);

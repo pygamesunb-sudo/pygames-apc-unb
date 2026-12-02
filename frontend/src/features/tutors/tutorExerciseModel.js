@@ -3,16 +3,73 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 export const EXERCISE_TOPICS = [
-  { id: 'entrada_saida', label: 'Entrada e saída' },
-  { id: 'variaveis', label: 'Variáveis' },
-  { id: 'operadores', label: 'Operadores' },
-  { id: 'condicionais', label: 'Condicionais' },
-  { id: 'while', label: 'While' },
-  { id: 'for', label: 'For' },
-  { id: 'strings', label: 'Strings' },
-  { id: 'listas', label: 'Listas' },
-  { id: 'funcoes', label: 'Funções' },
+  {
+    id: 'algoritmos',
+    label: 'Algoritmos e subalgoritmos',
+    objectives: [
+      'Pensamento computacional e lógica algorítmica',
+      'Abstração e decomposição de problemas',
+      'Pseudocódigo',
+      'Desenvolvimento estruturado de programas',
+    ],
+  },
+  {
+    id: 'variaveis',
+    label: 'Variáveis, valores e tipos',
+    objectives: ['Operadores e expressões'],
+  },
+  {
+    id: 'sequenciais',
+    label: 'Estruturas sequenciais',
+    objectives: ['Entrada, processamento e saída'],
+  },
+  {
+    id: 'condicionais',
+    label: 'Estruturas condicionais',
+    objectives: ['Operadores e expressões'],
+  },
+  {
+    id: 'repeticao',
+    label: 'Estruturas de repetição',
+    objectives: ['Testes e depuração'],
+  },
+  {
+    id: 'strings',
+    label: 'Agregados homogêneos — strings',
+    objectives: ['Entrada, processamento e saída'],
+  },
+  {
+    id: 'listas',
+    label: 'Agregados — listas e tuplas',
+    objectives: ['Abstração e decomposição de problemas'],
+  },
+  {
+    id: 'funcoes',
+    label: 'Funções',
+    objectives: ['Abstração e decomposição de problemas', 'Desenvolvimento estruturado de programas'],
+  },
+  {
+    id: 'dicionarios',
+    label: 'Agregados — dicionários',
+    objectives: ['Abstração e decomposição de problemas'],
+  },
+  {
+    id: 'recursao',
+    label: 'Recursividade',
+    objectives: ['Abstração e decomposição de problemas', 'Noções de custo e complexidade'],
+  },
 ];
+
+const LEGACY_TOPICS = {
+  entrada_saida: 'sequenciais',
+  operadores: 'variaveis',
+  while: 'repeticao',
+  for: 'repeticao',
+};
+
+export function canonicalTopic(topic) {
+  return LEGACY_TOPICS[topic] || topic;
+}
 
 export const EXERCISE_DIFFICULTIES = [
   { id: 'facil', label: 'Fácil' },
@@ -21,13 +78,16 @@ export const EXERCISE_DIFFICULTIES = [
 ];
 
 export const THEME_SUGGESTIONS = [
-  'jogos',
-  'futebol',
   'espaço',
-  'gatos',
-  'escola',
-  'cafeteria',
+  'Minecraft',
+  'futebol',
   'RPG',
+  'culinária',
+  'astronomia',
+  'animais',
+  'escola',
+  'meio ambiente',
+  'jogos',
   'música',
   'filmes',
 ];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HUB_HASH, VIEW, goToHub, resolveAuthenticatedView } from './navigation.js';
+import { HUB_HASH, VIEW, goToHub, resolveAuthenticatedView, resolveGuestView } from './navigation.js';
 
 test('o hub e a rota inicial e os atalhos antigos caem nele', () => {
   assert.equal(HUB_HASH, '#hub');
@@ -28,4 +28,31 @@ test('as paginas internas continuam com a propria rota', () => {
   assert.equal(resolveAuthenticatedView('prova-tutoria'), VIEW.EXAM);
   assert.equal(resolveAuthenticatedView('leaderboard'), VIEW.LEADERBOARD);
   assert.equal(resolveAuthenticatedView('aprendizados'), VIEW.LEARNING);
+  assert.equal(resolveAuthenticatedView('conversas'), VIEW.CONVERSATIONS);
+  assert.equal(resolveAuthenticatedView('history'), VIEW.HISTORY);
+  assert.equal(resolveAuthenticatedView('privacidade'), VIEW.PRIVACY);
+  assert.equal(resolveAuthenticatedView('termos'), VIEW.TERMS);
+});
+
+test('visitante abre as paginas publicas antes do login', () => {
+  assert.equal(resolveGuestView(''), 'home');
+  assert.equal(resolveGuestView('inicio'), 'home');
+  assert.equal(resolveGuestView('hub'), 'home');
+  assert.equal(resolveGuestView('recursos'), 'resources');
+  assert.equal(resolveGuestView('como-funciona'), 'how');
+  assert.equal(resolveGuestView('sobre'), 'about');
+  assert.equal(resolveGuestView('historia'), 'story');
+  assert.equal(resolveGuestView('contato'), 'contact');
+  assert.equal(resolveGuestView('privacidade'), 'privacy');
+  assert.equal(resolveGuestView('termos'), 'terms');
+});
+
+test('as paginas publicas nao substituem as rotas autenticadas', () => {
+  assert.equal(resolveAuthenticatedView('recursos'), null);
+  assert.equal(resolveAuthenticatedView('como-funciona'), null);
+  assert.equal(resolveAuthenticatedView('sobre'), null);
+  assert.equal(resolveAuthenticatedView('historia'), null);
+  assert.equal(resolveAuthenticatedView('history'), VIEW.HISTORY);
+  assert.equal(resolveAuthenticatedView('contato'), null);
+  assert.equal(resolveAuthenticatedView('inicio'), null);
 });

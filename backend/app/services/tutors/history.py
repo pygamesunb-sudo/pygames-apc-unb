@@ -72,16 +72,20 @@ def _preview(text: str) -> str:
 
 
 _TOPIC_LABELS = {
-    "entrada_saida": "Entrada e saída",
-    "variaveis": "Variáveis",
-    "operadores": "Operadores",
-    "condicionais": "Condicionais",
-    "while": "While",
-    "for": "For",
-    "strings": "Strings",
-    "listas": "Listas",
+    "algoritmos": "Algoritmos e subalgoritmos",
+    "variaveis": "Variáveis, valores e tipos",
+    "sequenciais": "Estruturas sequenciais",
+    "condicionais": "Estruturas condicionais",
+    "repeticao": "Estruturas de repetição",
+    "strings": "Agregados homogêneos — strings",
+    "listas": "Agregados — listas e tuplas",
     "funcoes": "Funções",
-    "recursao": "Recursão",
+    "dicionarios": "Agregados — dicionários",
+    "recursao": "Recursividade",
+    "entrada_saida": "Estruturas sequenciais",
+    "operadores": "Variáveis, valores e tipos",
+    "while": "Estruturas de repetição",
+    "for": "Estruturas de repetição",
 }
 
 _TUTOR_NAMES = {
