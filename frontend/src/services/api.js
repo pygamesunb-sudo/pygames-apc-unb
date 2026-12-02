@@ -4,6 +4,7 @@
  */
 import axios from 'axios';
 import { auth } from './firebase';
+import { geminiRequestFields } from './geminiKeySession';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:8000'),
@@ -41,8 +42,7 @@ api.interceptors.request.use(
  * Mantido apenas por compatibilidade legado, se necessário.
  */
 export async function generateProblem(topic, difficulty) {
-  const gemini_api_key = localStorage.getItem('gemini_api_key') || null;
-  const use_custom_key = localStorage.getItem('use_custom_key') === 'true';
+  const { gemini_api_key, use_custom_key } = geminiRequestFields();
 
   const response = await api.post('/api/problems/generate', { 
     topic, 
@@ -60,8 +60,7 @@ export async function generateProblem(topic, difficulty) {
  * @param {function} onChunk - Callback acionada com cada chunk de texto puro.
  */
 export async function generateProblemStream(topic, difficulty, onChunk) {
-  const gemini_api_key = localStorage.getItem('gemini_api_key') || null;
-  const use_custom_key = localStorage.getItem('use_custom_key') === 'true';
+  const { gemini_api_key, use_custom_key } = geminiRequestFields();
 
   let headers = {
     'Content-Type': 'application/json',
@@ -152,8 +151,7 @@ export async function validateProblem(solution, testCases) {
  * Aciona o agente revisor para consertar um problema reprovado na validação.
  */
 export async function reviewProblem(problemData) {
-  const gemini_api_key = localStorage.getItem('gemini_api_key') || null;
-  const use_custom_key = localStorage.getItem('use_custom_key') === 'true';
+  const { gemini_api_key, use_custom_key } = geminiRequestFields();
 
   const response = await api.post('/api/problems/review', {
     problem_data: problemData,

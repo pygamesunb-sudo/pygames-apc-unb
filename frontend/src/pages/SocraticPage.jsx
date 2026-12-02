@@ -2,10 +2,12 @@
  * Pagina do metodo socratico dos tutores e do tempo minimo de cada sessao.
  */
 import { CalendarClock, Clock, MessageCircleQuestion } from 'lucide-react';
+import BackToHub from '../components/BackToHub';
 
-export default function SocraticPage() {
+export default function SocraticPage({ onBackToHub }) {
   return (
     <div className="animate-fade-in" style={{ width: '100%', maxWidth: 820, margin: '0 auto', display: 'grid', gap: 16 }}>
+      <BackToHub onClick={onBackToHub} embedded />
       <header className="card" style={{ padding: 24 }}>
         <h2 style={{ margin: '0 0 8px' }}>Tutores socráticos</h2>
         <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>

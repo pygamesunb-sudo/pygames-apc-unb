@@ -3,21 +3,25 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import ProblemSolver from '../components/ProblemSolver';
-import { ArrowLeft } from 'lucide-react';
+import BackToHub from '../components/BackToHub';
 import './Exercise.css';
 
 
 /**
  * Tela de resolucao do problema gerado.
  */
-export default function Exercise({ problem, onSubmit, isSubmitting, result, onBack, validationStatus, isGenerating, onDraftChange }) {
+export default function Exercise({ problem, onSubmit, isSubmitting, result, onBackToHub, onNewProblem, validationStatus, isGenerating, onDraftChange }) {
   return (
     <div className="exercise-container animate-fade-in">
       <div className="exercise-header">
-        <button className="btn-secondary" onClick={onBack} id="back-btn">
-          <ArrowLeft size={16} />
-          {problem.ready_exercise ? 'Voltar aos exercícios' : 'Novo Problema'}
-        </button>
+        <div className="exercise-header__nav">
+          <BackToHub onClick={onBackToHub} embedded />
+          {!problem.ready_exercise && (
+            <button className="btn-secondary" onClick={onNewProblem} id="back-btn" type="button">
+              Novo Problema
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           <span className="text-muted" style={{ fontSize: '0.85rem' }}>
             {problem.ready_exercise ? (

@@ -3,7 +3,7 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import React from 'react';
-import { Code, Sparkles, Trophy, History, LogOut, BookOpen, Bot, GraduationCap, Shield, MessageCircleQuestion } from 'lucide-react';
+import { Sparkles, Trophy, History, LogOut, BookOpen, Bot, GraduationCap, Shield, MessageCircleQuestion, LayoutGrid } from 'lucide-react';
 import './BottomNav.css';
 
 
@@ -12,7 +12,6 @@ export default function BottomNav({
   setView, 
   VIEW, 
   onLogout, 
-  onBack, 
   setError, 
   setResult 
 }) {
@@ -24,14 +23,14 @@ export default function BottomNav({
 
   return (
     <nav className="bottom-nav show-on-mobile-flex">
-      <button 
-        className={`bottom-nav-item ${view === VIEW.HOME || view === VIEW.EXERCISE || view === VIEW.LOADING ? 'bottom-nav-item--active' : ''}`}
-        onClick={onBack}
+      <button
+        className={`bottom-nav-item ${view === VIEW.HUB ? 'bottom-nav-item--active' : ''}`}
+        onClick={() => handleNavClick(VIEW.HUB)}
       >
-        <Code size={20} />
-        <span>Inicio</span>
+        <LayoutGrid size={20} style={{ color: '#c4b5fd' }} />
+        <span>Hub</span>
       </button>
-      
+
       <button 
         className={`bottom-nav-item ${view === VIEW.MINIGAME ? 'bottom-nav-item--active' : ''}`}
         onClick={() => handleNavClick(VIEW.MINIGAME)}

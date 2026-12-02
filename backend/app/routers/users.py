@@ -2,7 +2,7 @@
 
 Branch comment: leitura academica do codigo, sem mudar o comportamento.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -61,10 +61,11 @@ async def update_score(body: GameScoreRequest, user: dict = Depends(get_current_
 
 
 @router.get("/leaderboard")
-async def get_leaderboard(kind: str = "score", user: dict = Depends(get_current_user)):
+async def get_leaderboard(response: Response, kind: str = "score", user: dict = Depends(get_current_user)):
     """
     kind=score e o placar geral. kind=learning ordena pelo XP de aprendizado.
     """
+    response.headers["Cache-Control"] = "no-store"
     if kind == "learning":
         return await firebase_service.get_learning_leaderboard_data()
     return await firebase_service.get_leaderboard_data()

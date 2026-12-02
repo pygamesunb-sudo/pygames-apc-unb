@@ -18,7 +18,8 @@ import {
   Gamepad2,
   Cpu
 } from 'lucide-react';
-import { listProblems, saveGeminiConfig } from '../services/api';
+import { listProblems } from '../services/api';
+import BackToHub from '../components/BackToHub';
 import './Home.css';
 
 const DIFFICULTIES = [
@@ -38,12 +39,25 @@ const CATEGORIZED_SUGGESTIONS = {
  * Página inicial. O usuário escolhe o tema e a dificuldade para gerar um problema.
  * Layout atualizado para Dashboard de duas colunas com catálogo de questões interativo (cartuchos físicos).
  */
-export default function Home({ onGenerate, onSelectProblem, isLoading, hasActiveProblem, onContinue, userProfile }) {
+export default function Home({
+  onGenerate,
+  onSelectProblem,
+  isLoading,
+  hasActiveProblem,
+  onContinue,
+  userProfile,
+  currentUser,
+  mode = 'lobby',
+  onOpenGenerator,
+  onOpenHub,
+  onOpenTutors,
+  onOpenSettings,
+  onBack,
+}) {
   const [topic, setTopic] = useState('');
   const [difficulty, setDifficulty] = useState('facil');
   const [previousProblems, setPreviousProblems] = useState([]);
-  const [useCustomKey, setUseCustomKey] = useState(() => localStorage.getItem('use_custom_key') === 'true');
-  const [geminiApiKey, setGeminiApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
+  const [photoFailed, setPhotoFailed] = useState(false);
   
   // Categorized suggestions state
   const [selectedCategory, setSelectedCategory] = useState('Jogos');
@@ -177,6 +191,12 @@ export default function Home({ onGenerate, onSelectProblem, isLoading, hasActive
   const level = Math.floor(totalXP / 100) + 1;
   const currentLevelXP = totalXP % 100;
   const xpPercent = Math.min((currentLevelXP / 100) * 100, 100);
+  const playerName = currentUser?.displayName || userProfile?.name || userProfile?.email?.split('@')[0] || 'Jogador';
+  const photo = typeof currentUser?.photoURL === 'string' ? currentUser.photoURL.trim() : '';
+  const avatarSrc = photo && !photoFailed
+    ? photo
+    : `https://api.dicebear.com/7.x/pixel-art/svg?seed=${userProfile?.email || currentUser?.uid || 'arcade'}`;
+  const showGenerator = mode === 'generator';
 
   return (
     <div className="home-dashboard-layout">
@@ -187,16 +207,18 @@ export default function Home({ onGenerate, onSelectProblem, isLoading, hasActive
         {/* RPG Gamer Status Widget */}
         <div className="sidebar-widget profile-hud-widget">
           <div className="avatar-glow-wrapper">
-            <img 
-              src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${userProfile?.email || 'arcade'}`} 
-              alt="Player Avatar"
+            <img
+              src={avatarSrc}
+              alt=""
               className="player-avatar-pixel"
+              referrerPolicy="no-referrer"
+              onError={() => setPhotoFailed(true)}
             />
             <div className="avatar-online-dot" />
           </div>
           <div className="profile-hud-info">
             <span className="profile-hud-user-email">
-              {userProfile?.email?.split('@')[0] || 'Jogador'}
+              {playerName}
             </span>
             <div className="player-rank-row">
               <span className="player-level-badge">LVL {level}</span>
@@ -251,71 +273,28 @@ export default function Home({ onGenerate, onSelectProblem, isLoading, hasActive
           </div>
         )}
 
-        {/* Gemini Engine Configuration Widget */}
         <div className="sidebar-widget api-key-widget">
-          <div className="api-key-header">
-            <div className="widget-header" style={{ margin: 0 }}>
-              <Cpu size={15} style={{ color: '#c084fc' }} />
-              <span className="cyber-label-text">CUSTOM AI KEY</span>
-            </div>
-            <label className="switch" style={{ display: 'inline-block', position: 'relative', width: '38px', height: '20px' }}>
-              <input 
-                type="checkbox" 
-                checked={useCustomKey} 
-                onChange={async (e) => {
-                  const val = e.target.checked;
-                  setUseCustomKey(val);
-                  playSound('click');
-                  localStorage.setItem('use_custom_key', val ? 'true' : 'false');
-                  try {
-                    await saveGeminiConfig(geminiApiKey || null, val);
-                  } catch (err) {
-                    console.error("Erro ao sincronizar ativacao do Gemini:", err);
-                  }
-                }} 
-                disabled={isRolling}
-                style={{ opacity: 0, width: 0, height: 0 }}
-              />
-              <span className="slider round" style={{
-                position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0,
-                backgroundColor: useCustomKey ? '#7c3aed' : '#475569',
-                transition: '.4s', borderRadius: '34px',
-                boxShadow: useCustomKey ? '0 0 8px rgba(124, 58, 237, 0.5)' : 'none'
-              }}>
-                <span style={{
-                  position: 'absolute', content: '""', height: '14px', width: '14px', left: useCustomKey ? '21px' : '3px', bottom: '3px',
-                  backgroundColor: 'white', transition: '.4s', borderRadius: '50%'
-                }} />
-              </span>
-            </label>
+          <div className="widget-header">
+            <Cpu size={15} style={{ color: '#c084fc' }} />
+            <span className="cyber-label-text">JOGADOR</span>
           </div>
-          
-          {useCustomKey && (
-            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <input
-                className="input cyber-input-field"
-                type="password"
-                placeholder="Gemini API Key..."
-                value={geminiApiKey}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setGeminiApiKey(val);
-                  localStorage.setItem('gemini_api_key', val);
-                }}
-                onBlur={async () => {
-                  try {
-                    await saveGeminiConfig(geminiApiKey || null, useCustomKey);
-                  } catch (err) {
-                    console.error("Erro ao salvar API Key do Gemini no servidor:", err);
-                  }
-                }}
-                style={{ fontSize: '0.75rem', padding: '6px 10px', width: '100%', boxSizing: 'border-box' }}
-              />
-              <span style={{ fontSize: '0.62rem', color: '#64748b', fontFamily: 'monospace' }}>
-                MODELO: gemini-3.1-flash-lite
-              </span>
+          <div className="stats-hud-summary">
+            <div className="stat-summary-box">
+              <span className="stat-label">PROGRAMAÇÃO</span>
+              <strong className="stat-value glow-text-orange">{totalXP} XP</strong>
             </div>
-          )}
+            <div className="stat-summary-box">
+              <span className="stat-label">DESAFIOS</span>
+              <strong className="stat-value glow-text-green">{userProfile?.solved_problems?.length || 0}</strong>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-secondary w-full"
+            onClick={() => { onOpenSettings?.(); playSound('click'); }}
+          >
+            Abrir configurações
+          </button>
         </div>
       </aside>
 
@@ -342,8 +321,33 @@ export default function Home({ onGenerate, onSelectProblem, isLoading, hasActive
               Aprenda a programar do seu <span className="landing-title__purple text-shadow-glow">jeito</span>
             </h1>
             <p className="hero-subtitle">
-              Problemas de programação baseados nos seus interesses e criados na hora por inteligência artificial.
+              Exercícios personalizados, criados na hora, para aprender programação com ajuda da inteligência artificial.
             </p>
+            {!showGenerator && (
+            <div className="home-actions">
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => { onOpenGenerator?.(); playSound('click'); }}
+              >
+                Gerar exercício
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => { onOpenHub?.(); playSound('click'); }}
+              >
+                Explorar ferramentas
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => { onOpenTutors?.(); playSound('click'); }}
+              >
+                Tutores IA
+              </button>
+            </div>
+            )}
           </div>
         </div>
 
@@ -357,7 +361,11 @@ export default function Home({ onGenerate, onSelectProblem, isLoading, hasActive
           </button>
         )}
 
-        {/* Generation Form */}
+        {showGenerator && (
+          <BackToHub onClick={() => { onBack?.(); playSound('click'); }} />
+        )}
+
+        {showGenerator && (
         <form className="generate-form card cyber-panel-form animate-fade-in" onSubmit={handleSubmit}>
           <div className="cyber-bracket cyber-bracket--top-left" />
           <div className="cyber-bracket cyber-bracket--top-right" />
@@ -464,6 +472,7 @@ export default function Home({ onGenerate, onSelectProblem, isLoading, hasActive
             )}
           </button>
         </form>
+        )}
 
         {/* Features Showcase */}
         <div className="features-grid animate-fade-in" style={{ animationDelay: '0.2s' }}>

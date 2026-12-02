@@ -2,10 +2,12 @@
  * Pagina de privacidade: e-mail, dados da conta e uso educacional da IA.
  */
 import { Mail, Scale, Shield, Sparkles, Wallet } from 'lucide-react';
+import BackToHub from '../components/BackToHub';
 
-export default function PrivacyPage() {
+export default function PrivacyPage({ onBackToHub }) {
   return (
     <div className="animate-fade-in" style={{ width: '100%', maxWidth: 820, margin: '0 auto', display: 'grid', gap: 16 }}>
+      <BackToHub onClick={onBackToHub} embedded />
       <header className="card" style={{ padding: 24 }}>
         <h2 style={{ margin: '0 0 8px' }}>Privacidade e uso de dados</h2>
         <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>

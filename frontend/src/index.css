@@ -154,6 +154,42 @@ code, pre {
   transform: translateY(-1px);
 }
 
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.back-to-hub:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
+}
+
+.back-to-hub {
+  margin: 0 0 16px;
+  max-width: 100%;
+  width: fit-content;
+  justify-self: start;
+  align-self: flex-start;
+}
+
+.back-to-hub--embedded {
+  margin: 0;
+}
+
+.page-with-hub-back {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.page-with-hub-back > :not(.back-to-hub) {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .back-to-hub {
+    min-height: 44px;
+  }
+}
+
 /* Card com glassmorphism */
 .card {
   background: var(--bg-card);

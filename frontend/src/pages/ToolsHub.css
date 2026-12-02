@@ -1,0 +1,15 @@
+.tools-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tools-hub-grid .tutor-card .btn-primary {
+  margin-top: auto;
+}
+
+@media (max-width: 700px) {
+  .tools-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -14,6 +14,7 @@ import {
   updateTutorConversation,
 } from '../services/tutorApi';
 import { readConversationFromUrl, writeConversationInUrl } from '../tutorHistory';
+import BackToHub from '../../../components/BackToHub';
 import '../tutors.css';
 
 const TUTORS = [
@@ -60,7 +61,7 @@ function tutorByMode(mode) {
   return TUTORS.find((item) => item.mode === mode) || null;
 }
 
-export default function Tutors() {
+export default function Tutors({ onBackToHub }) {
   const [selected, setSelected] = useState(null);
   const [session, setSession] = useState({ id: undefined, nonce: 0 });
   const [conversations, setConversations] = useState([]);
@@ -215,7 +216,9 @@ export default function Tutors() {
   );
 
   return (
-    <div className="tutors-shell animate-fade-in">
+    <div className="page-with-hub-back animate-fade-in">
+      <BackToHub onClick={onBackToHub} />
+      <div className="tutors-shell">
       <TutorConversationSidebar
         conversations={conversations}
         archived={archived}
@@ -237,6 +240,7 @@ export default function Tutors() {
       <div className="tutors-page">
         {chat}
       </div>
+    </div>
     </div>
   );
 }

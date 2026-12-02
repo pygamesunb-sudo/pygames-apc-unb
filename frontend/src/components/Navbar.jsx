@@ -3,7 +3,8 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import React from 'react';
-import { Sparkles, Trophy, History, LogOut, BookOpen, Code2, Bot, GraduationCap, Shield, MessageCircleQuestion } from 'lucide-react';
+import { Trophy, History, LogOut, BookOpen, Code2, GraduationCap, Shield, LayoutGrid, Settings } from 'lucide-react';
+import { HUB_HASH, goToHub } from '../navigation';
 import './Navbar.css';
 
 
@@ -14,7 +15,9 @@ export default function Navbar({
   currentUser, 
   userProfile, 
   onLogout, 
-  onBack, 
+  onOpenApiSettings,
+  onCloseApiSettings,
+  apiSettingsOpen = false,
   setError, 
   setResult 
 }) {
@@ -27,15 +30,26 @@ export default function Navbar({
   return (
     <header className="navbar">
       <div className="container flex items-center justify-between">
-        <button className="navbar-brand" onClick={onBack}>
-          <span className="landing-logo__icon">
+        <a
+          className="navbar-brand"
+          href={HUB_HASH}
+          aria-label="Ir para a página inicial — Hub"
+          onClick={(event) => {
+            event.preventDefault();
+            onCloseApiSettings?.();
+            if (view === VIEW.HUB) return;
+            handleNavClick(VIEW.HUB);
+            goToHub();
+          }}
+        >
+          <span className="landing-logo__icon" aria-hidden="true">
             <Code2 size={16} />
           </span>
           <span className="landing-logo__text">
             <span className="landing-logo__python">PYTHON</span>
-            <span className="landing-logo__arcade">ARCADE</span>
+            <span className="landing-logo__arcade">ARCADE APC</span>
           </span>
-        </button>
+        </a>
         
         <div className="navbar-right-side flex items-center gap-2">
           {/* Informações Rápidas do Usuário */}
@@ -67,12 +81,12 @@ export default function Navbar({
 
           <nav className="navbar-links hide-on-mobile" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
-              className={`btn-secondary ${view === VIEW.MINIGAME ? 'btn-active' : ''}`}
+              className={`btn-secondary ${view === VIEW.HUB ? 'btn-active' : ''}`}
               style={{ padding: '8px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => handleNavClick(VIEW.MINIGAME)}
+              onClick={() => handleNavClick(VIEW.HUB)}
             >
-              <Sparkles size={14} style={{ color: '#10b981' }} />
-              Fliperama
+              <LayoutGrid size={14} style={{ color: '#c4b5fd' }} />
+              Hub
             </button>
 
             <button
@@ -102,25 +116,6 @@ export default function Navbar({
               Historico
             </button>
 
-            {/* Nova Rota: Documentação Interativa de API */}
-            <button
-              className={`btn-secondary ${view === VIEW.TUTORS ? 'btn-active' : ''}`}
-              style={{ padding: '8px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => handleNavClick(VIEW.TUTORS)}
-            >
-              <Bot size={14} style={{ color: '#22d3ee' }} />
-              Tutores agentes de aprendizagem
-            </button>
-
-            <button
-              className={`btn-secondary ${view === VIEW.SOCRATIC ? 'btn-active' : ''}`}
-              style={{ padding: '8px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => handleNavClick(VIEW.SOCRATIC)}
-            >
-              <MessageCircleQuestion size={14} style={{ color: '#a78bfa' }} />
-              Método socrático
-            </button>
-
             <button
               className={`btn-secondary ${view === VIEW.DOCS ? 'btn-active' : ''}`}
               style={{ padding: '8px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
@@ -137,6 +132,17 @@ export default function Navbar({
             >
               <Shield size={14} style={{ color: '#94a3b8' }} />
               Privacidade
+            </button>
+
+            <button
+              className="btn-secondary"
+              style={{ padding: '8px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+              aria-haspopup="dialog"
+              aria-expanded={apiSettingsOpen}
+              onClick={onOpenApiSettings}
+            >
+              <Settings size={14} style={{ color: '#c4b5fd' }} />
+              Configurações
             </button>
 
             <button

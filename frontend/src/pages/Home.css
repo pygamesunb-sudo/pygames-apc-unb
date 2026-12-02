@@ -1203,6 +1203,18 @@
   z-index: 1;
 }
 
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.api-key-widget .btn-secondary {
+  width: 100%;
+}
+
 /* Responsive folding rules */
 @media (max-width: 992px) {
   .home-dashboard-layout {
@@ -1212,6 +1224,10 @@
   }
   .home-sidebar {
     position: static;
+  }
+  .home-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

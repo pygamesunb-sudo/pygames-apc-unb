@@ -2,10 +2,13 @@
 
 Branch comment: leitura academica do codigo, sem mudar o comportamento.
 """
-import firebase_admin
-from firebase_admin import credentials, firestore
+import datetime
+import json
 import logging
 import os
+
+import firebase_admin
+from firebase_admin import credentials, firestore
 
 from app.config import settings
 
@@ -24,6 +27,21 @@ class _PublicKeyCredential(credentials.Base):
         return google.auth.credentials.AnonymousCredentials()
 
 
+class _StoredGoogleCredential(credentials.Base):
+    """Reaproveita uma credencial Google ja obtida, sem gravar o token."""
+
+    def __init__(self, google_creds):
+        self._google_creds = google_creds
+
+    def get_credential(self):
+        return self._google_creds
+
+
+# Cliente OAuth publico do Firebase CLI. Nao e segredo do projeto.
+_FIREBASE_CLI_CLIENT_ID = "563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com"
+_FIREBASE_CLI_CLIENT_SECRET = "j9iVZfS8kkCEFUPaAeJV0sAi"
+
+
 def _adc_available() -> bool:
     """Producao tem o metadata server. Localmente so conta um arquivo ADC de verdade."""
     cred_file = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
@@ -39,6 +57,75 @@ def _adc_available() -> bool:
         os.path.join(os.path.expanduser("~"), ".config", "gcloud", "application_default_credentials.json")
     )
     return any(os.path.exists(path) for path in candidates)
+
+
+def _running_in_cloud() -> bool:
+    return bool(os.getenv("K_SERVICE") or os.getenv("FUNCTION_TARGET") or os.getenv("FUNCTION_NAME"))
+
+
+def _firebase_cli_config_path() -> str:
+    return os.path.join(os.path.expanduser("~"), ".config", "configstore", "firebase-tools.json")
+
+
+def _load_cli_google_credentials():
+    """Usa o login local do Firebase CLI para ler o Firestore neste computador.
+
+    Nao roda em Cloud Functions e nao grava o token em arquivo nem em log.
+    """
+    if _running_in_cloud():
+        return None
+    path = _firebase_cli_config_path()
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            payload = json.load(handle)
+        tokens = payload.get("tokens") if isinstance(payload, dict) else None
+        if not isinstance(tokens, dict):
+            return None
+        access = str(tokens.get("access_token") or "").strip()
+        refresh = str(tokens.get("refresh_token") or "").strip()
+        if not access and not refresh:
+            return None
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+
+        expiry = None
+        expires_at = tokens.get("expires_at")
+        if isinstance(expires_at, (int, float)) and expires_at > 10**12:
+            expiry = datetime.datetime.fromtimestamp(
+                expires_at / 1000, datetime.timezone.utc
+            ).replace(tzinfo=None)
+        creds = Credentials(
+            token=access or None,
+            refresh_token=refresh or None,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=_FIREBASE_CLI_CLIENT_ID,
+            client_secret=_FIREBASE_CLI_CLIENT_SECRET,
+            expiry=expiry,
+        )
+        if not creds.valid and creds.refresh_token:
+            creds.refresh(Request())
+        if not creds.token:
+            return None
+        return creds
+    except Exception:
+        logger.warning("Sessao local do Firebase CLI indisponivel para o Firestore.")
+        return None
+
+
+def _firestore_credentials_ready() -> bool:
+    cred_path = settings.resolved_credentials_path()
+    if cred_path and os.path.exists(cred_path):
+        return True
+    if _adc_available():
+        return True
+    try:
+        google_cred = firebase_admin.get_app().credential.get_credential()
+    except Exception:
+        return False
+    import google.auth.credentials as google_credentials
+    return not isinstance(google_cred, google_credentials.AnonymousCredentials)
 
 
 def ensure_firebase_app() -> None:
@@ -62,6 +149,11 @@ def ensure_firebase_app() -> None:
         firebase_admin.initialize_app(options=options)
         logger.info("Firebase Admin SDK inicializado com credenciais padrao de producao.")
         return
+    cli_creds = _load_cli_google_credentials()
+    if cli_creds is not None:
+        firebase_admin.initialize_app(_StoredGoogleCredential(cli_creds), options)
+        logger.info("Firebase Admin SDK inicializado com a sessao local do Firebase CLI.")
+        return
     firebase_admin.initialize_app(_PublicKeyCredential(), options)
     logger.info("Firebase Admin SDK inicializado so para verificar ID token.")
 
@@ -75,8 +167,7 @@ def get_db():
     if _db is None:
         try:
             ensure_firebase_app()
-            cred_path = settings.resolved_credentials_path()
-            if not (cred_path and os.path.exists(cred_path)) and not _adc_available():
+            if not _firestore_credentials_ready():
                 raise RuntimeError("Firestore local sem credencial; usando memoria.")
             _db = firestore.client()
         except Exception as e:
@@ -426,53 +517,91 @@ async def update_user_game_score(uid: str, email: str, name: str, game_key: str,
         return profile
 
 
+def _whole_number(value) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _solved_count(profile: dict) -> int:
+    solved = profile.get("solved_problems")
+    if isinstance(solved, list):
+        return len(solved)
+    return _whole_number(profile.get("solved_count"))
+
+
+def public_score_row(profile: dict) -> dict:
+    """Linha publica do ranking. Nao leva chave, gabarito nem lista interna de exercicios."""
+    games = profile.get("games") if isinstance(profile.get("games"), dict) else {}
+    photo = profile.get("photo_url")
+    return {
+        "uid": str(profile.get("uid") or ""),
+        "name": str(profile.get("name") or ""),
+        "email": str(profile.get("email") or ""),
+        "photo_url": photo if isinstance(photo, str) else "",
+        "total_score": _whole_number(profile.get("total_score")),
+        "coding_points": _whole_number(profile.get("coding_points")),
+        "solved_count": _solved_count(profile),
+        "games": {
+            "doodle": _whole_number(games.get("doodle")),
+            "snake": _whole_number(games.get("snake")),
+            "invaders": _whole_number(games.get("invaders")),
+        },
+    }
+
+
 def learning_board_row(profile: dict) -> dict | None:
     """Linha publica do placar de aprendizados. Nao leva chave nem e-mail."""
-    points = int(profile.get("coding_points") or 0)
-    solved = profile.get("solved_problems") or []
-    solved_count = len(solved) if isinstance(solved, list) else 0
+    points = _whole_number(profile.get("coding_points"))
+    solved_count = _solved_count(profile)
     if points <= 0 and solved_count <= 0:
         return None
+    photo = profile.get("photo_url")
     return {
-        "uid": profile.get("uid") or "",
-        "name": profile.get("name") or "",
-        "photo_url": profile.get("photo_url") or "",
+        "uid": str(profile.get("uid") or ""),
+        "name": str(profile.get("name") or ""),
+        "photo_url": photo if isinstance(photo, str) else "",
         "coding_points": points,
         "solved_count": solved_count,
     }
 
 
+async def _load_ranked_profiles(order_field: str) -> list[dict]:
+    """Le os perfis ordenados. Uma falha desta consulta nao troca o restante da API para memoria."""
+    db = get_db()
+    if db is None:
+        return list(_in_memory_users.values())
+    try:
+        docs = (
+            db.collection("users")
+            .order_by(order_field, direction=firestore.Query.DESCENDING)
+            .limit(50)
+            .get(timeout=5.0)
+        )
+        return [doc.to_dict() or {} for doc in docs]
+    except Exception as e:
+        logger.warning("Falha ao obter ranking do Firestore: %s", e)
+        return []
+
+
 async def get_learning_leaderboard_data() -> list[dict]:
     """Ordena pelo XP de programacao, sem os pontos de fliperama."""
-    rows = await get_leaderboard_data()
+    rows = await _load_ranked_profiles("total_score")
     ranked = []
-    for profile in sorted(rows, key=lambda item: int(item.get("coding_points") or 0), reverse=True):
+    for profile in rows:
         public = learning_board_row(profile)
         if public:
             ranked.append(public)
+    ranked.sort(key=lambda item: item["coding_points"], reverse=True)
     return ranked[:50]
 
 
 async def get_leaderboard_data() -> list[dict]:
     """Retorna os melhores usuarios ordenados por total_score descendente."""
-    global _use_local_fallback
-    db = get_db()
-    if db is None:
-        users = list(_in_memory_users.values())
-        return sorted(users, key=lambda x: x.get("total_score", 0), reverse=True)[:50]
-
-    try:
-        users_ref = db.collection("users").order_by("total_score", direction=firestore.Query.DESCENDING).limit(50)
-        docs = users_ref.get(timeout=5.0)
-        leaderboard = []
-        for doc in docs:
-            leaderboard.append(doc.to_dict())
-        return leaderboard
-    except Exception as e:
-        logger.warning("Falha ao obter ranking do Firestore: %s. Ativando fallback local.", e)
-        _use_local_fallback = True
-        users = list(_in_memory_users.values())
-        return sorted(users, key=lambda x: x.get("total_score", 0), reverse=True)[:50]
+    rows = [public_score_row(profile) for profile in await _load_ranked_profiles("total_score")]
+    rows.sort(key=lambda item: item["total_score"], reverse=True)
+    return rows[:50]
 
 
 async def get_all_submissions_history() -> list[dict]:

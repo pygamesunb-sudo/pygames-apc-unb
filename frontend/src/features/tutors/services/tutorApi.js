@@ -3,6 +3,7 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import api from '../../../services/api';
+import { geminiRequestFields } from '../../../services/geminiKeySession';
 
 const LIMIT_MESSAGE = 'Você atingiu o limite de mensagens de hoje. Volte amanhã para continuar estudando.';
 const UNAVAILABLE_MESSAGE = 'O tutor está temporariamente indisponível. Tente novamente em alguns instantes.';
@@ -41,8 +42,7 @@ export function tutorErrorMessage(error) {
 function withFrontendGeminiKey(payload) {
   return {
     ...payload,
-    gemini_api_key: localStorage.getItem('gemini_api_key') || null,
-    use_custom_key: localStorage.getItem('use_custom_key') === 'true',
+    ...geminiRequestFields(),
   };
 }
 

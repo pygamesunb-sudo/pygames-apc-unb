@@ -17,8 +17,9 @@ import ApiSpecsView from '../components/ApiSpecsView';
 import ApiExercisesView from '../components/ApiExercisesView';
 import ApiAcademicView from '../components/ApiAcademicView';
 import './ApiDocs.css';
+import BackToHub from '../components/BackToHub';
 
-export default function ApiDocs({ currentUser, userProfile, setUserProfile }) {
+export default function ApiDocs({ currentUser, userProfile, setUserProfile, onBackToHub }) {
   const [activeMainTab, setActiveMainTab] = useState('specs');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -332,8 +333,10 @@ export default function ApiDocs({ currentUser, userProfile, setUserProfile }) {
   const totalXp = Object.values(API_EXERCISES).reduce((sum, items) => sum + items.length, 0) * 50;
 
   return (
+    <div className="page-with-hub-back animate-fade-in">
+    <BackToHub onClick={onBackToHub} />
     <div 
-      className="apidocs-layout animate-fade-in"
+      className="apidocs-layout"
       style={(activeMainTab === 'exercises' || activeMainTab === 'academic') ? { gridTemplateColumns: '1fr' } : {}}
     >
       {activeMainTab === 'specs' && (
@@ -482,6 +485,7 @@ export default function ApiDocs({ currentUser, userProfile, setUserProfile }) {
           <ApiAcademicView />
         )}
       </section>
+    </div>
     </div>
   );
 }

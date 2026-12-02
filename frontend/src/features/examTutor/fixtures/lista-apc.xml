@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prova titulo="Lista ficticia de APC">
+  <questao id="q1" tipo="programacao" conteudo="entrada_saida">
+    <titulo>Leitura de dois inteiros</titulo>
+    <enunciado>Leia dois numeros inteiros e mostre a soma. Nao use o gabarito.</enunciado>
+    <entrada>Dois inteiros, um por linha.</entrada>
+    <saida>Um inteiro com a soma.</saida>
+    <exemplo>
+      <entrada>2
+3</entrada>
+      <saida>5</saida>
+    </exemplo>
+    <conceito>entrada e saida</conceito>
+    <gabarito>print(int(input()) + int(input()))</gabarito>
+  </questao>
+  <questao id="q3" tipo="programacao" conteudo="condicionais" dificuldade="facil">
+    <titulo>Maior entre dois valores</titulo>
+    <enunciado>Leia dois numeros e mostre o maior. Se forem iguais, mostre a palavra iguais.</enunciado>
+    <entrada>Dois numeros inteiros.</entrada>
+    <saida>O maior numero ou a palavra iguais.</saida>
+    <exemplo>
+      <entrada>4
+4</entrada>
+      <saida>iguais</saida>
+    </exemplo>
+    <conceito>condicionais</conceito>
+    <resposta>if a == b: print('iguais')</resposta>
+  </questao>
+</prova>

@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import MiniGame from './MiniGame';
+import BackToHub from './BackToHub';
 import './LoadingView.css';
 
 export default function LoadingView({
@@ -13,10 +14,12 @@ export default function LoadingView({
   userProfile,
   setView,
   VIEW,
-  setIsProblemReady
+  setIsProblemReady,
+  onBackToHub
 }) {
   return (
     <div className="loading-view animate-fade-in" style={{ width: '100%' }}>
+      <BackToHub onClick={onBackToHub} />
       <div className="loading-container card" style={{ width: '100%', maxWidth: 500, margin: '0 auto 24px', padding: 24, border: '1px solid rgba(99,102,241,0.2)' }}>
         {isProblemReady ? (
           <div className="text-center animate-fade-in">

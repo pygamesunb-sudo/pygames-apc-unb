@@ -313,9 +313,9 @@ export default function LandingPage({ error, setError }) {
             <span className="landing-logo__icon">
               <Code2 size={18} />
             </span>
-            <span className="landing-logo__text glitch-title" data-text="PYTHON ARCADE">
+            <span className="landing-logo__text glitch-title" data-text="PYTHON ARCADE APC">
               <span className="landing-logo__python">PYTHON</span>
-              <span className="landing-logo__arcade">ARCADE</span>
+              <span className="landing-logo__arcade">ARCADE APC</span>
             </span>
           </button>
 

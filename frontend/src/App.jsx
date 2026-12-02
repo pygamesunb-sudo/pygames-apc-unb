@@ -29,6 +29,9 @@ import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import LoadingView from './components/LoadingView';
 import Tutors from './features/tutors/pages/Tutors';
+import ToolsHub from './pages/ToolsHub';
+import ExamTutor from './features/examTutor/pages/ExamTutor';
+import GeminiApiSettings from './components/GeminiApiSettings';
 import FloatingTutor from './features/tutors/components/FloatingTutor';
 import { markReadyExerciseProgress } from './features/readyExercises/services/readyExercisesApi';
 
@@ -36,34 +39,14 @@ import { markReadyExerciseProgress } from './features/readyExercises/services/re
 import { generateProblemStream, generateProblem, validateProblem, reviewProblem, submitCode, getUserProfile } from './services/api';
 import { parsePartialJson } from './utils/partialJsonParser';
 import { auth, logout } from './services/firebase';
+import { VIEW, goToHub, isLegacyHomeHash, resolveAuthenticatedView } from './navigation';
+import BackToHub from './components/BackToHub';
 import './App.css';
-
-const VIEW = { 
-  HOME: 'home', 
-  LOADING: 'loading', 
-  EXERCISE: 'exercise', 
-  MINIGAME: 'minigame',
-  LEADERBOARD: 'leaderboard',
-  LEARNING: 'aprendizados',
-  HISTORY: 'history',
-  DOCS: 'docs',
-  PRIVACY: 'privacidade',
-  SOCRATIC: 'tutores-socraticos',
-  TUTORS: 'tutors',
-  READY: 'exercicios-prontos'
-};
 
 export default function App() {
   const [view, setView] = useState(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash === 'beecrowd' || hash === VIEW.READY) return VIEW.HOME;
-    if (Object.values(VIEW).includes(hash)) {
-      if (hash === VIEW.EXERCISE || hash === VIEW.LOADING) {
-        return VIEW.HOME;
-      }
-      return hash;
-    }
-    return VIEW.HOME;
+    return resolveAuthenticatedView(hash, { hasProblem: false }) || VIEW.HUB;
   });
   const [problem, setProblem] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,6 +59,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [exerciseCode, setExerciseCode] = useState('');
+  const [apiSettingsOpen, setApiSettingsOpen] = useState(false);
 
   // Sincroniza hash da URL somente quando o usuario estiver logado
   useEffect(() => {
@@ -92,19 +76,13 @@ export default function App() {
 
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '');
-      if (hash === 'beecrowd' || hash === VIEW.READY) {
-        setView(VIEW.HOME);
-        window.location.hash = VIEW.HOME;
+      if (isLegacyHomeHash(hash)) {
+        setView(VIEW.HUB);
+        goToHub();
         return;
       }
-      if (Object.values(VIEW).includes(hash)) {
-        if ((hash === VIEW.EXERCISE || hash === VIEW.LOADING) && !problem) {
-          setView(VIEW.HOME);
-          window.location.hash = VIEW.HOME;
-        } else {
-          setView(hash);
-        }
-      }
+      const next = resolveAuthenticatedView(hash, { hasProblem: Boolean(problem) });
+      if (next) setView(next);
     };
 
     window.addEventListener('hashchange', handleHashChange);
@@ -116,7 +94,7 @@ export default function App() {
 
   // Auto-redireciona para o exercicio ao terminar se o usuario nao estiver jogando
   useEffect(() => {
-    if (isProblemReady && view !== VIEW.EXERCISE && view !== VIEW.MINIGAME) {
+    if (isProblemReady && view !== VIEW.EXERCISE && view !== VIEW.MINIGAME && view !== VIEW.HUB) {
       setView(VIEW.EXERCISE);
       setIsProblemReady(false);
     }
@@ -127,44 +105,59 @@ export default function App() {
     if (!auth) return;
 
     let active = true;
+    let sawSignedOut = false;
+    let authReady = false;
 
     const applyUser = (user) => {
       if (!active) return;
-      setCurrentUser(user);
-
-      if (user) {
-        if (!window.location.hash) {
-          window.location.hash = VIEW.HOME;
-        }
-        getUserProfile()
-          .then((profile) => {
-            if (!active) return;
-            setUserProfile(profile);
-            if (profile.gemini_api_key !== undefined) {
-              if (profile.gemini_api_key) {
-                localStorage.setItem('gemini_api_key', profile.gemini_api_key);
-              } else {
-                localStorage.removeItem('gemini_api_key');
-              }
-            }
-            if (profile.use_custom_key !== undefined) {
-              localStorage.setItem('use_custom_key', profile.use_custom_key ? 'true' : 'false');
-            }
-          })
-          .catch((err) => {
-            console.error('Falha ao carregar perfil do usuario logado:', err);
-          });
-      } else {
+      if (!user) {
+        sawSignedOut = true;
+        setCurrentUser(null);
         setUserProfile(null);
         localStorage.removeItem('gemini_api_key');
         localStorage.removeItem('use_custom_key');
+        return;
       }
+
+      const hash = window.location.hash.replace('#', '');
+      const justLoggedIn = authReady && sawSignedOut;
+      sawSignedOut = false;
+      if (justLoggedIn || isLegacyHomeHash(hash)) {
+        setView(VIEW.HUB);
+        goToHub();
+      }
+
+      setCurrentUser(user);
+      getUserProfile()
+        .then((profile) => {
+          if (!active) return;
+          setUserProfile(profile);
+          if (profile.gemini_api_key !== undefined) {
+            if (profile.gemini_api_key) {
+              localStorage.setItem('gemini_api_key', profile.gemini_api_key);
+            } else {
+              localStorage.removeItem('gemini_api_key');
+            }
+          }
+          if (profile.use_custom_key !== undefined) {
+            localStorage.setItem('use_custom_key', profile.use_custom_key ? 'true' : 'false');
+          }
+        })
+        .catch((err) => {
+          console.error('Falha ao carregar perfil do usuario logado:', err);
+        });
     };
 
     const unsubscribe = auth.onAuthStateChanged(applyUser);
 
     if (typeof auth.authStateReady === 'function') {
-      auth.authStateReady().then(() => applyUser(auth.currentUser));
+      auth.authStateReady().then(() => {
+        if (!active) return;
+        applyUser(auth.currentUser);
+        authReady = true;
+      });
+    } else {
+      authReady = true;
     }
 
     return () => {
@@ -274,7 +267,7 @@ export default function App() {
     } catch (err) {
       const msg = err.message || 'Erro ao gerar o problema. Tente novamente.';
       setError(msg);
-      setView(VIEW.HOME);
+      setView(VIEW.HUB);
     } finally {
       setIsGenerating(false);
     }
@@ -319,17 +312,35 @@ export default function App() {
     }
   };
 
-  const handleBack = () => {
+  const openHub = () => {
     setProblem(null);
     setResult(null);
     setError(null);
     setIsProblemReady(false);
-    setView(VIEW.HOME);
-    // Recarrega o perfil do usuario para manter sincronismo de pontuacao
+    setView(VIEW.HUB);
+    goToHub();
     if (currentUser) {
       getUserProfile()
         .then(profile => setUserProfile(profile))
         .catch(err => console.error(err));
+    }
+  };
+
+  const openGenerator = () => {
+    setProblem(null);
+    setResult(null);
+    setError(null);
+    setIsProblemReady(false);
+    setView(VIEW.GENERATOR);
+  };
+
+  const handleLogout = async () => {
+    setView(VIEW.HUB);
+    goToHub();
+    try {
+      await logout();
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -359,16 +370,18 @@ export default function App() {
         VIEW={VIEW}
         currentUser={currentUser}
         userProfile={userProfile}
-        onLogout={async () => {
-          try {
-            await logout();
-          } catch (e) {
-            console.error(e);
-          }
-        }}
-        onBack={handleBack}
+        onLogout={handleLogout}
+        onOpenApiSettings={() => setApiSettingsOpen(true)}
+        onCloseApiSettings={() => setApiSettingsOpen(false)}
+        apiSettingsOpen={apiSettingsOpen}
         setError={setError}
         setResult={setResult}
+      />
+      <GeminiApiSettings
+        open={apiSettingsOpen}
+        onClose={() => setApiSettingsOpen(false)}
+        currentUser={currentUser}
+        userProfile={userProfile}
       />
 
       {/* Conteudo Principal */}
@@ -382,12 +395,16 @@ export default function App() {
             </div>
           )}
 
-          {view === VIEW.HOME && (
-            <Home 
-              onGenerate={handleGenerate} 
-              onSelectProblem={handleSelectProblem} 
-              isLoading={isGenerating} 
+          {view === VIEW.GENERATOR && (
+            <Home
+              mode="generator"
+              onGenerate={handleGenerate}
+              onSelectProblem={handleSelectProblem}
+              isLoading={isGenerating}
               userProfile={userProfile}
+              currentUser={currentUser}
+              onOpenSettings={() => setApiSettingsOpen(true)}
+              onBack={openHub}
             />
           )}
 
@@ -400,6 +417,7 @@ export default function App() {
               setView={setView}
               VIEW={VIEW}
               setIsProblemReady={setIsProblemReady}
+              onBackToHub={openHub}
             />
           )}
 
@@ -409,7 +427,8 @@ export default function App() {
               onSubmit={handleSubmit}
               isSubmitting={isSubmitting}
               result={result}
-              onBack={handleBack}
+              onBackToHub={openHub}
+              onNewProblem={openGenerator}
               validationStatus={validationStatus}
               isGenerating={isGenerating}
               onDraftChange={setExerciseCode}
@@ -417,16 +436,31 @@ export default function App() {
           )}
 
           {view === VIEW.TUTORS && (
-            <Tutors />
+            <Tutors onBackToHub={openHub} />
+          )}
+
+          {view === VIEW.EXAM && (
+            <ExamTutor onBackToHub={openHub} />
+          )}
+
+          {view === VIEW.HUB && (
+            <ToolsHub
+              destinations={{
+                tutors: VIEW.TUTORS,
+                minigames: VIEW.MINIGAME,
+                generator: VIEW.GENERATOR,
+                exam: VIEW.EXAM,
+                socratic: VIEW.SOCRATIC,
+              }}
+              onOpen={setView}
+            />
           )}
 
           {view === VIEW.MINIGAME && (
             <div className="loading-view animate-fade-in" style={{ width: '100%' }}>
-              <div className="arcade-header flex items-center justify-between w-full" style={{ marginBottom: 20, maxWidth: 900 }}>
+              <div className="arcade-header flex items-center justify-between w-full" style={{ marginBottom: 20, maxWidth: 900, gap: 12, flexWrap: 'wrap' }}>
+                <BackToHub onClick={openHub} embedded />
                 <h2 style={{ margin: 0, color: '#f8fafc', fontWeight: 600 }}>Modo Arcade Retro</h2>
-                <button className="btn-primary" onClick={handleBack}>
-                  Voltar para o Inicio
-                </button>
               </div>
               <MiniGame 
                 visible={true} 
@@ -444,13 +478,13 @@ export default function App() {
           {(view === VIEW.LEADERBOARD || view === VIEW.LEARNING) && (
             <Leaderboard
               key={view}
-              onBack={handleBack}
+              onBack={openHub}
               initialBoard={view === VIEW.LEARNING ? 'learning' : 'score'}
             />
           )}
 
           {view === VIEW.HISTORY && (
-            <SubmissionHistory onBack={handleBack} />
+            <SubmissionHistory onBack={openHub} />
           )}
 
           {/* Rota para Documentação da API */}
@@ -459,15 +493,16 @@ export default function App() {
               currentUser={currentUser}
               userProfile={userProfile}
               setUserProfile={setUserProfile}
+              onBackToHub={openHub}
             />
           )}
 
           {view === VIEW.PRIVACY && (
-            <PrivacyPage />
+            <PrivacyPage onBackToHub={openHub} />
           )}
 
           {view === VIEW.SOCRATIC && (
-            <SocraticPage />
+            <SocraticPage onBackToHub={openHub} />
           )}
         </div>
       </main>
@@ -475,7 +510,7 @@ export default function App() {
       {/* Footer */}
       <footer className="footer">
         <div className="container">
-          <p>Pygame-APC &mdash; Problemas gerados por IA, revisados por pares LLM.</p>
+          <p>Python Arcade APC &mdash; Problemas gerados por IA, revisados por pares LLM.</p>
         </div>
       </footer>
 
@@ -517,14 +552,7 @@ export default function App() {
         view={view}
         setView={setView}
         VIEW={VIEW}
-        onLogout={async () => {
-          try {
-            await logout();
-          } catch (e) {
-            console.error(e);
-          }
-        }}
-        onBack={handleBack}
+        onLogout={handleLogout}
         setError={setError}
         setResult={setResult}
       />

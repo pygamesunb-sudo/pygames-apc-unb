@@ -3,7 +3,8 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import { useState, useEffect } from 'react';
-import { History, ArrowLeft, Code, Eye, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { History, Code, Eye, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import BackToHub from './BackToHub';
 import Editor from '@monaco-editor/react';
 import { getSubmissionsHistory } from '../services/api';
 import './SubmissionHistory.css';
@@ -52,11 +53,8 @@ export default function SubmissionHistory({ onBack }) {
 
   return (
     <div className="submissions-history-view animate-fade-in" style={{ width: '100%', maxWidth: 850, margin: '0 auto 40px' }}>
-      <div className="arcade-header flex items-center justify-between w-full" style={{ marginBottom: 24 }}>
-        <button className="btn-secondary flex items-center gap-2" onClick={onBack}>
-          <ArrowLeft size={16} />
-          Voltar para o Inicio
-        </button>
+      <div className="arcade-header flex items-center justify-between w-full" style={{ marginBottom: 24, gap: 12, flexWrap: 'wrap' }}>
+        <BackToHub onClick={onBack} embedded />
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <History className="text-accent animate-pulse" size={24} style={{ color: '#ec4899' }} />
           <h2 style={{ margin: 0, color: '#f8fafc', fontWeight: 600 }}>Historico de Envios Global</h2>

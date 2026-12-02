@@ -3,8 +3,10 @@
  * Branch comment: leitura academica do codigo, sem mudar o comportamento.
  */
 import { useState, useEffect } from 'react';
-import { Trophy, Gamepad, Award, Terminal, ArrowLeft } from 'lucide-react';
+import { Trophy, Gamepad, Award, Terminal } from 'lucide-react';
+import BackToHub from './BackToHub';
 import { getLeaderboard } from '../services/api';
+import { leaderboardLoadError, retryLeaderboardLoad } from './leaderboardMessages';
 import './Leaderboard.css';
 
 
@@ -23,9 +25,7 @@ export default function Leaderboard({ onBack, initialBoard = 'score' }) {
         const data = await getLeaderboard(board);
         setLeaderboard(Array.isArray(data) ? data : []);
       } catch (err) {
-        setError(learning
-          ? "Nao foi possivel carregar o placar de aprendizados. Tente novamente."
-          : "Nao foi possivel carregar o ranking global. Tente novamente.");
+        setError(leaderboardLoadError(board));
       } finally {
         setIsLoading(false);
       }
@@ -35,11 +35,8 @@ export default function Leaderboard({ onBack, initialBoard = 'score' }) {
 
   return (
     <div className="leaderboard-view animate-fade-in" style={{ width: '100%', maxWidth: 900, margin: '0 auto 40px' }}>
-      <div className="arcade-header flex items-center justify-between w-full" style={{ marginBottom: 24 }}>
-        <button className="btn-secondary flex items-center gap-2" onClick={onBack}>
-          <ArrowLeft size={16} />
-          Voltar para o Inicio
-        </button>
+      <div className="arcade-header flex items-center justify-between w-full" style={{ marginBottom: 24, gap: 12, flexWrap: 'wrap' }}>
+        <BackToHub onClick={onBack} embedded />
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Trophy className="text-accent animate-pulse" size={24} style={{ color: learning ? '#22d3ee' : '#f59e0b' }} />
           <h2 style={{ margin: 0, color: '#f8fafc', fontWeight: 600 }}>
@@ -72,7 +69,7 @@ export default function Leaderboard({ onBack, initialBoard = 'score' }) {
       ) : error ? (
         <div className="card text-center" style={{ padding: 40 }}>
           <p style={{ color: '#ef4444' }}>{error}</p>
-          <button className="btn-primary" style={{ margin: '12px auto 0' }} onClick={() => window.location.reload()}>
+          <button className="btn-primary" style={{ margin: '12px auto 0' }} onClick={() => retryLeaderboardLoad()}>
             Tentar Novamente
           </button>
         </div>

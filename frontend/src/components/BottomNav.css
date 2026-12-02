@@ -55,6 +55,11 @@
   filter: drop-shadow(0 0 5px var(--accent-primary));
 }
 
+.bottom-nav-item:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: -2px;
+}
+
 .show-on-mobile-flex {
   display: none !important;
 }
