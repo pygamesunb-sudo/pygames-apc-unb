@@ -182,6 +182,11 @@ async def _generate_interactive(user: dict, request: TutorChatRequest) -> TutorC
     uid = user.get("uid") or ""
     snapshot = await consume_daily_message(uid)
     api_key = tutor_api_key(request.gemini_api_key, request.use_custom_key)
+    logger.info(
+        "Tutor gerando exercicio uid=%s credencial=%s",
+        uid,
+        "pessoal" if request.use_custom_key and (request.gemini_api_key or "").strip() else "ambiente",
+    )
     messages = build_interactive_generator_messages(
         theme=request.theme or "",
         topic=request.topic,
@@ -202,8 +207,8 @@ async def _generate_interactive(user: dict, request: TutorChatRequest) -> TutorC
                 output_type=request.output_type,
             )
             break
-        except InvalidGeneratedExercise:
-            logger.warning("Exercicio interativo recusado na tentativa %s.", attempt + 1)
+        except InvalidGeneratedExercise as exc:
+            logger.warning("Exercicio interativo recusado na tentativa %s: %s", attempt + 1, exc)
             messages = messages + [
                 {"role": "assistant", "content": "JSON anterior invalido."},
                 {
@@ -311,12 +316,13 @@ async def chat(user: dict, request: TutorChatRequest) -> TutorChatResponse:
         focus_mode=request.focus_mode,
     )
     logger.info(
-        "Tutor uid=%s mode=%s comportamento=%s stage=%s surface=%s",
+        "Tutor uid=%s mode=%s comportamento=%s stage=%s surface=%s credencial=%s",
         uid,
         request.mode,
         behavior.mode,
         stage,
         request.surface,
+        "pessoal" if request.use_custom_key and (request.gemini_api_key or "").strip() else "ambiente",
     )
     text = await _complete(
         llm_messages,

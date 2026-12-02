@@ -38,17 +38,19 @@ def _provider_error(exc: TutorProviderError) -> HTTPException:
     """Traduz a falha do modelo para uma resposta HTTP sem expor a chave."""
     logger.warning("Tutor Gemini falhou code=%s http=%s", exc.code, exc.status)
     messages = {
-        "auth": "O tutor nao conseguiu autenticar no servico de IA.",
-        "permission": "O tutor nao tem permissao para usar o servico de IA.",
-        "rate_limit": "O tutor esta com muitas solicitacoes agora. Tente de novo em instantes.",
-        "timeout": "O tutor demorou demais para responder. Tente de novo.",
-        "model": "O modelo configurado do tutor nao esta disponivel.",
-        "empty": "O tutor nao conseguiu responder agora.",
-        "unavailable": "O tutor esta temporariamente indisponivel. Tente novamente em alguns instantes.",
+        "auth": "A Gemini recusou a credencial (HTTP 401).",
+        "permission": "A Gemini recusou a permissao da chave (HTTP 403).",
+        "billing": "A chave Gemini nao tem saldo ou faturamento disponivel (HTTP 402).",
+        "rate_limit": "A cota da chave Gemini foi atingida (HTTP 429).",
+        "timeout": "A chamada para a Gemini excedeu o tempo.",
+        "model": "O modelo Gemini configurado nao esta disponivel (HTTP 404).",
+        "empty": "A Gemini devolveu uma resposta vazia.",
+        "unavailable": "O modelo Gemini esta indisponivel agora (HTTP 503).",
     }
     codes = {
         "auth": "tutor_provider_auth",
         "permission": "tutor_provider_permission",
+        "billing": "tutor_provider_billing",
         "rate_limit": "tutor_provider_rate_limit",
         "timeout": "tutor_timeout",
         "model": "tutor_model_invalid",

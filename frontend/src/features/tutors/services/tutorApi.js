@@ -20,17 +20,8 @@ export function tutorErrorMessage(error) {
     return 'Não consegui montar um exercício válido. Tente gerar de novo.';
   }
   if (status === 429 || code === 'tutor_daily_limit') return LIMIT_MESSAGE;
-  if (code === 'tutor_provider_rate_limit') {
-    return 'O tutor está com muitas solicitações agora. Tente de novo em instantes.';
-  }
-  if (code === 'tutor_provider_auth' || code === 'tutor_provider_permission') {
-    return 'O tutor não conseguiu se conectar ao serviço de IA. Avise a equipe do projeto.';
-  }
-  if (code === 'tutor_model_invalid') {
-    return 'O modelo do tutor não está disponível. Avise a equipe do projeto.';
-  }
-  if (code === 'tutor_timeout') {
-    return 'O tutor demorou demais para responder. Tente de novo.';
+  if (detail && typeof detail === 'object' && typeof detail.message === 'string' && detail.message.trim()) {
+    return detail.message;
   }
   if (status === 503) return UNAVAILABLE_MESSAGE;
   if (status === 401 || status === 403) {

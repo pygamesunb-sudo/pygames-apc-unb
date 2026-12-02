@@ -83,6 +83,8 @@ def _status_error(status_code: int) -> TutorProviderError:
         return TutorProviderError("permission", status_code)
     if status_code == 404:
         return TutorProviderError("model", status_code)
+    if status_code == 402:
+        return TutorProviderError("billing", status_code)
     if status_code == 429:
         return TutorProviderError("rate_limit", status_code)
     if status_code in {408, 504}:
