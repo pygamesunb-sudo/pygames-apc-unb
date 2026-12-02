@@ -494,18 +494,11 @@
   text-underline-offset: 3px;
 }
 
-.public-note p,
-.public-credit {
+.public-note p {
   margin: 0;
   color: var(--public-muted);
   font-size: 1.05rem;
   line-height: 1.65;
-}
-
-.public-credit {
-  margin-top: 24px;
-  color: #f8fafc;
-  font-weight: 600;
 }
 
 .public-about h2 {

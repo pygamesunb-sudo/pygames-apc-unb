@@ -256,7 +256,6 @@ export default function LandingPage({
               <p>
                 A iniciativa explora o uso de inteligência artificial e atividades práticas como apoio ao desenvolvimento do pensamento computacional e à aprendizagem introdutória de Python.
               </p>
-              <p className="public-credit">Gabrielle Cristine Rodrigues e Silva</p>
             </div>
             <div>
               <h2>Princípios</h2>
